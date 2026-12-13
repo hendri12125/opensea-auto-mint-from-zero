@@ -19,7 +19,6 @@ label{display:block;font-size:13px;font-weight:800;letter-spacing:.04em;text-tra
 pre{margin:0;padding:22px;overflow:auto;line-height:1.65;color:#e8e2d5;background:#0d0d0d;border:1px solid var(--line);border-radius:22px}code .g{color:var(--green)}code .y{color:var(--gold)}code .m{color:#8b857c}
 .warn{border:1px solid rgba(240,185,11,.45);background:rgba(240,185,11,.08);border-radius:20px;padding:20px;line-height:1.6;color:#f3e5bd}footer{border-top:1px solid var(--line);padding-top:24px;margin-top:38px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:900px){.layout,.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.hero{padding-top:42px}}
-textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px 15px;font-size:15px;outline:none;min-height:96px}textarea:focus{border-color:var(--gold)}.walletlist{display:grid;gap:8px;margin-top:12px}.walletitem{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#080808;word-break:break-all}.switchrow{display:flex;align-items:center;gap:10px;margin-top:14px}.switchrow input{width:auto}
 </style>
 </head>
 <body><div class="wrap">
@@ -33,7 +32,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <main class="layout" id="mint">
 <section class="panel">
 <h2>Panel Mint</h2>
-<p class="sub">Manual connect wallet untuk <b>public stage</b>. Auto vault di bawah mendukung public stage dan allowlist/WL kalau proof resminya kamu tempel.</p>
+<p class="sub">Untuk SeaDrop <b>public mint</b>. Allowlist/signed mint butuh proof atau signature resmi dari drop-nya, jadi tidak ditebak di sini.</p>
 <button class="btn" id="connectBtn" type="button">Connect Wallet</button>
 <div class="status" id="walletStatus" style="margin-top:14px">Wallet belum terhubung. Di HP, buka halaman ini dari browser bawaan MetaMask/OKX Wallet kalau tombol connect tidak menemukan wallet.</div>
 
@@ -52,9 +51,6 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <input id="nft" placeholder="0x..." autocomplete="off" spellcheck="false">
 <div class="hint">Alamat kontrak koleksi/drop SeaDrop, bukan link OpenSea dan bukan alamat wallet.</div>
 
-<label for="slug">Slug drop OpenSea (mode API)</label>
-<input id="slug" placeholder="contoh: nama-koleksi" autocomplete="off" spellcheck="false">
-<div class="hint">Slug dari URL OpenSea, misalnya opensea.io/collection/<b>nama-koleksi</b>. Dipakai mode OpenSea API.</div>
 <label for="fee">Fee recipient</label>
 <input id="fee" placeholder="0x..." autocomplete="off" spellcheck="false">
 <div class="actions" style="margin-top:10px"><button class="btn ghost" id="feeBtn" type="button">Ambil fee recipient dari kontrak</button></div>
@@ -84,77 +80,19 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <div>5. Mint</div><div>Konfirmasi wallet</div>
 </div>
 <div class="warn" style="margin-top:20px"><b>Jangan pakai wallet utama untuk mint berisiko.</b> Pakai wallet burner, isi seperlunya. Website ini tidak meminta seed phrase atau private key. Kalau ada halaman yang memintanya, itu penipuan.</div>
-<div class="status" style="margin-top:16px"><b>SeaDrop</b><br>0x00005EA00Ac477B1030CE78506496e8C2dE24bf5<br><br><b>Mode</b><br>Public + allowlist proof. Harga dibaca ulang sebelum transaksi dibuat.</div>
+<div class="status" style="margin-top:16px"><b>SeaDrop</b><br>0x00005EA00Ac477B1030CE78506496e8C2dE24bf5<br><br><b>Mode</b><br>Public mint saja. Harga dibaca ulang sebelum transaksi dibuat.</div>
 </aside>
 </main>
 
 
-<section class="layout" style="margin-top:18px">
-<div class="panel">
-<h2>Vault Private Key</h2>
-<p class="sub">Multi private key burner, disimpan <b>terenkripsi</b> di browser ini dengan password kamu (AES-GCM). Plaintext tidak disimpan dan tidak dikirim ke server. Jangan pakai wallet utama.</p>
-<label for="vaultPass">Password vault</label>
-<input id="vaultPass" type="password" autocomplete="current-password" placeholder="Password untuk enkripsi / unlock">
-<label for="pkInput">Private key burner (satu per baris)</label>
-<textarea id="pkInput" placeholder="0x...&#10;0x..." autocomplete="off" spellcheck="false"></textarea>
-<div class="actions">
-<button class="btn" id="saveVaultBtn" type="button">Add + Save Private Key</button>
-<button class="btn ghost" id="unlockVaultBtn" type="button">Unlock Vault</button>
-<button class="btn ghost" id="lockVaultBtn" type="button">Lock</button>
-<button class="btn ghost" id="deleteVaultBtn" type="button">Hapus Vault</button>
-</div>
-<div class="status" id="vaultStatus" style="margin-top:14px">Vault terkunci. Private key hanya dibuka di memori browser setelah unlock.</div>
-<div class="walletlist" id="walletList"></div>
-</div>
-
-
-<div class="panel" style="grid-column:1/-1">
-<h2>OpenSea API Accounts</h2>
-<p class="sub">Satu akun OpenSea = satu API key. Tambahkan banyak akun di sini; API key disimpan <b>terenkripsi</b> di browser ini memakai password vault yang sama, tidak dikirim ke server kami. Untuk web publik, jangan bagikan API key kamu ke orang lain.</p>
-<div class="row">
-<div><label for="apiLabel">Nama akun</label><input id="apiLabel" placeholder="Akun 1" autocomplete="off"></div>
-<div><label for="apiWallet">Wallet akun ini (opsional)</label><input id="apiWallet" placeholder="0x..." autocomplete="off" spellcheck="false"></div>
-</div>
-<label for="apiKey">OpenSea API key</label>
-<input id="apiKey" type="password" placeholder="API key akun OpenSea" autocomplete="off">
-<div class="actions">
-<button class="btn" id="saveApiBtn" type="button">Add + Save API</button>
-<button class="btn ghost" id="unlockApiBtn" type="button">Unlock API Accounts</button>
-<button class="btn ghost" id="lockApiBtn" type="button">Lock API</button>
-<button class="btn ghost" id="deleteApiBtn" type="button">Hapus Semua API</button>
-<button class="btn ghost" id="testApiBtn" type="button">Test Drop API</button>
-</div>
-<div class="status" id="apiStatus" style="margin-top:14px">API accounts terkunci. Isi password vault di panel Vault, lalu Unlock API Accounts.</div>
-<div class="walletlist" id="apiList"></div>
-</div>
-
-<div class="panel">
+<section class="panel" style="margin-top:18px">
 <h2>RPC Manager</h2>
-<p class="sub">Add, change, dan save RPC per chain. RPC tersimpan di browser ini dan dipakai untuk preview, eligibility check, simulasi, dan auto mint vault.</p>
-<label for="rpcInput">RPC URL untuk chain terpilih</label>
+<p class="sub">Add, change, dan save RPC per chain di browser ini. RPC dipakai untuk preview dan cek eligibility public stage.</p>
+<label for="rpcInput">RPC URL chain terpilih</label>
 <input id="rpcInput" placeholder="https://..." autocomplete="off" spellcheck="false">
-<div class="actions">
-<button class="btn" id="saveRpcBtn" type="button">Save RPC</button>
-<button class="btn ghost" id="testRpcBtn" type="button">Test RPC</button>
-<button class="btn ghost" id="resetRpcBtn" type="button">Reset Default</button>
-</div>
-<div class="status" id="rpcStatus" style="margin-top:14px">RPC default chain terpilih akan tampil di sini.</div>
-
-<h2 style="margin-top:28px">Auto System</h2>
-<p class="sub">Sistem otomatis yang berkembang: pantau eligibility, lalu mint otomatis kalau eligible, harga di bawah cap, saldo cukup, dan simulasi lolos. Untuk WL, proof resmi harus kamu tempel; tugas follow/like palsu tidak diautomasi.</p>
-<label for="autoMode">Mode otomatis</label>
-<select id="autoMode"><option value="public">Public stage</option><option value="allowlist">Allowlist / WL proof</option><option value="opensea">OpenSea API (eligibility + build tx)</option></select>
-<label for="allowData">Data allowlist JSON (khusus mode WL)</label>
-<textarea id="allowData" placeholder='{"mintPriceWei":"0","maxTotalMintableByWallet":1,"startTime":0,"endTime":0,"dropStageIndex":0,"maxTokenSupplyForStage":0,"feeBps":0,"restrictFeeRecipients":true,"proof":["0x..."]}'></textarea>
-<label for="pollSec">Cek eligibility tiap (detik)</label>
-<input id="pollSec" type="number" min="3" max="300" value="10">
-<div class="switchrow"><input id="autoArm" type="checkbox"><span><b>Arm auto mint</b> — kalau eligible, langsung mint dari vault yang unlocked</span></div>
-<div class="actions">
-<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button>
-<button class="btn ghost" id="stopAutoBtn" type="button">Stop Auto</button>
-</div>
-<div class="status" id="autoStatus" style="margin-top:14px">Auto system belum jalan.</div>
-</div>
+<div class="actions"><button class="btn" id="saveRpcBtn" type="button">Save RPC</button><button class="btn ghost" id="testRpcBtn" type="button">Test RPC</button><button class="btn ghost" id="resetRpcBtn" type="button">Reset Default</button></div>
+<div class="status" id="rpcStatus" style="margin-top:14px"></div>
+<div class="warn" style="margin-top:16px"><b>Keamanan:</b> website publik ini tidak meminta private key, seed phrase, atau API key. Mint hanya lewat connect wallet dan konfirmasi di wallet kamu sendiri. Fitur vault multi-wallet dan API per akun dipindah ke bot lokal, bukan web publik.</div>
 </section>
 
 <div class="grid">
@@ -186,15 +124,14 @@ const SEADROP='0x00005EA00Ac477B1030CE78506496e8C2dE24bf5';
 const SEL_GET_PUBLIC_DROP='0xbc6a629c';
 const SEL_MINT_PUBLIC='0x161ac21f';
 const SEL_FEE_RECIPIENTS='0x68632274';
-const SEL_MINT_ALLOWLIST='0x4300a4e6';
 const CHAINS={
  1:{name:'Ethereum',hex:'0x1',rpc:'https://ethereum-rpc.publicnode.com',explorer:'https://etherscan.io/tx/'},
  8453:{name:'Base',hex:'0x2105',rpc:'https://mainnet.base.org',explorer:'https://basescan.org/tx/'},
  137:{name:'Polygon',hex:'0x89',rpc:'https://polygon-bor-rpc.publicnode.com',explorer:'https://polygonscan.com/tx/'},
  42161:{name:'Arbitrum One',hex:'0xa4b1',rpc:'https://arb1.arbitrum.io/rpc',explorer:'https://arbiscan.io/tx/'},
  10:{name:'Optimism',hex:'0xa',rpc:'https://mainnet.optimism.io',explorer:'https://optimistic.etherscan.io/tx/'},
- 4663:{name:'Robinhood Chain',hex:'0x1237',rpc:'https://rpc.mainnet.chain.robinhood.com',explorer:'https://robinhoodchain.blockscout.com/tx/',symbol:'ETH'},
- 56:{name:'BNB Chain',hex:'0x38',rpc:'https://bsc-dataseed.binance.org',explorer:'https://bscscan.com/tx/',symbol:'BNB'}
+ 4663:{name:'Robinhood Chain',hex:'0x1237',rpc:'https://rpc.mainnet.chain.robinhood.com',explorer:'https://robinhoodchain.blockscout.com/tx/'},
+ 56:{name:'BNB Chain',hex:'0x38',rpc:'https://bsc-dataseed.binance.org',explorer:'https://bscscan.com/tx/'}
 };
 const $=id=>document.getElementById(id);
 let account=null, preview=null;
@@ -207,13 +144,18 @@ function wordBig(w){return BigInt('0x'+(w||'0'))}
 function formatEth(wei){const s=wei.toString().padStart(19,'0');const whole=s.slice(0,-18)||'0';let frac=s.slice(-18).replace(/0+$/,'');return frac?whole+'.'+frac:whole}
 function parseEthToWei(v){const t=String(v||'0').trim();if(!/^\d+(\.\d+)?$/.test(t))throw new Error('Batas harga tidak valid');const [w,f='']=t.split('.');return BigInt(w)*1000000000000000000n+BigInt((f+'000000000000000000').slice(0,18)||'0')}
 function selectedChain(){return CHAINS[Number($('chain').value)]}
-function saveInputs(){localStorage.setItem('henMintInputs',JSON.stringify({chain:$('chain').value,nft:$('nft').value,slug:$('slug').value,fee:$('fee').value,qty:$('qty').value,cap:$('cap').value}))}
-function loadInputs(){try{const d=JSON.parse(localStorage.getItem('henMintInputs')||'{}');if(d.chain)$('chain').value=d.chain;if(d.nft)$('nft').value=d.nft;if(d.slug)$('slug').value=d.slug;if(d.fee)$('fee').value=d.fee;if(d.qty)$('qty').value=d.qty;if(d.cap!==undefined)$('cap').value=d.cap}catch(e){}}
+function saveInputs(){localStorage.setItem('henMintInputs',JSON.stringify({chain:$('chain').value,nft:$('nft').value,fee:$('fee').value,qty:$('qty').value,cap:$('cap').value}))}
+function loadInputs(){try{const d=JSON.parse(localStorage.getItem('henMintInputs')||'{}');if(d.chain)$('chain').value=d.chain;if(d.nft)$('nft').value=d.nft;if(d.fee)$('fee').value=d.fee;if(d.qty)$('qty').value=d.qty;if(d.cap!==undefined)$('cap').value=d.cap}catch(e){}}
 function customRpc(){try{const d=JSON.parse(localStorage.getItem('henMintRpc')||'{}');return d[$('chain').value]||selectedChain().rpc}catch(e){return selectedChain().rpc}}
 async function rpcCall(method,params){
   const res=await fetch(customRpc(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
   const body=await res.json();if(body.error)throw new Error(body.error.message||JSON.stringify(body.error));return body.result;
 }
+function refreshRpcInput(){$('rpcInput').value=customRpc();$('rpcStatus').innerHTML='<b>'+selectedChain().name+'</b> RPC aktif:<br>'+customRpc()}
+async function testRpc(){try{const url=$('rpcInput').value.trim();const res=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_chainId',params:[]})});const body=await res.json();const cid=parseInt(body.result,16);$('rpcStatus').innerHTML=cid===Number($('chain').value)?('<b class="ok">RPC valid</b> untuk chain '+cid):('<b class="bad">RPC chain mismatch:</b> '+cid)}catch(e){$('rpcStatus').innerHTML='<b class="bad">Test RPC gagal:</b> '+(e.message||e)}}
+function saveRpc(){const url=$('rpcInput').value.trim();if(!/^https?:\/\//.test(url)){$('rpcStatus').innerHTML='<b class="bad">RPC URL tidak valid.</b>';return}const d=JSON.parse(localStorage.getItem('henMintRpc')||'{}');d[$('chain').value]=url;localStorage.setItem('henMintRpc',JSON.stringify(d));refreshRpcInput();testRpc()}
+function resetRpc(){const d=JSON.parse(localStorage.getItem('henMintRpc')||'{}');delete d[$('chain').value];localStorage.setItem('henMintRpc',JSON.stringify(d));refreshRpcInput()}
+
 async function ensureChain(){
   if(!window.ethereum)return;
   const target=selectedChain();
@@ -318,235 +260,14 @@ $('connectBtn').addEventListener('click',connect);
 $('feeBtn').addEventListener('click',fetchFee);
 $('previewBtn').addEventListener('click',doPreview);
 $('mintBtn').addEventListener('click',doMint);
-['chain','nft','slug','fee','qty','cap'].forEach(id=>$(id).addEventListener('input',()=>{preview=null;saveInputs();updateMintButton()}));
-loadInputs();
+['chain','nft','fee','qty','cap'].forEach(id=>$(id).addEventListener('input',()=>{preview=null;saveInputs();updateMintButton()}));
+loadInputs();refreshRpcInput();$('saveRpcBtn').addEventListener('click',saveRpc);$('testRpcBtn').addEventListener('click',testRpc);$('resetRpcBtn').addEventListener('click',resetRpc);$('chain').addEventListener('change',refreshRpcInput);
 if(window.ethereum){
   window.ethereum.request({method:'eth_accounts'}).then(async accounts=>{
     if(accounts&&accounts[0]){account=accounts[0];$('walletStatus').innerHTML='<b class="ok">Wallet terhubung:</b> '+short(account);updateMintButton()}
   }).catch(()=>{});
   if(window.ethereum.on){window.ethereum.on('accountsChanged',a=>{account=a[0]||null;$('walletStatus').textContent=account?('Wallet terhubung: '+short(account)):'Wallet terputus.';updateMintButton()})}
 }
-
-// ===== Crypto lokal: keccak-256, secp256k1, RLP, signing EIP-1559 =====
-const RC=[0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n];
-const ROT=[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
-const MASK64=(1n<<64n)-1n;
-function rotl(x,n){n=BigInt(n);return n===0n?x:(((x<<n)|(x>>(64n-n)))&MASK64)}
-function keccakF(s){for(let round=0;round<24;round++){const C=[],D=[];for(let x=0;x<5;x++)C[x]=s[x]^s[x+5]^s[x+10]^s[x+15]^s[x+20];for(let x=0;x<5;x++)D[x]=C[(x+4)%5]^rotl(C[(x+1)%5],1);for(let x=0;x<25;x++)s[x]^=D[x%5];const B=new Array(25).fill(0n);for(let x=0;x<5;x++)for(let y=0;y<5;y++)B[y+5*((2*x+3*y)%5)]=rotl(s[x+5*y],ROT[x+5*y]);for(let x=0;x<5;x++)for(let y=0;y<5;y++)s[x+5*y]=B[x+5*y]^((~B[((x+1)%5)+5*y])&B[((x+2)%5)+5*y]);s[0]^=RC[round];for(let i=0;i<25;i++)s[i]&=MASK64}return s}
-function keccak256(bytes){const rate=136;const s=new Array(25).fill(0n);const padded=[...bytes,1];while(padded.length%rate!==rate-1)padded.push(0);padded.push(128);for(let off=0;off<padded.length;off+=rate){for(let i=0;i<rate;i++){const lane=Math.floor(i/8);s[lane]^=BigInt(padded[off+i])<<BigInt(8*(i%8))}keccakF(s)}const out=[];for(let i=0;i<32;i++)out.push(Number((s[Math.floor(i/8)]>>BigInt(8*(i%8)))&255n));return new Uint8Array(out)}
-function hexToBytes(hex){hex=hex.replace(/^0x/,'');if(hex.length%2)hex='0'+hex;const out=new Uint8Array(hex.length/2);for(let i=0;i<out.length;i++)out[i]=parseInt(hex.slice(i*2,i*2+2),16);return out}
-function bytesToHex(b){return [...b].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const P_FIELD=0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
-const N_ORDER=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
-const G_POINT={x:0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,y:0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n};
-function mod(a,m=P_FIELD){a%=m;return a>=0n?a:a+m}
-function modInv(a,m=P_FIELD){let [oldR,r]=[mod(a,m),m],[oldS,s]=[1n,0n];while(r){const q=oldR/r;[oldR,r]=[r,oldR-q*r];[oldS,s]=[s,oldS-q*s]}return mod(oldS,m)}
-function pointAdd(p,q){if(!p)return q;if(!q)return p;if(p.x===q.x&&mod(p.y+q.y)===0n)return null;let l;if(p.x===q.x&&p.y===q.y)l=mod(3n*p.x*p.x*modInv(2n*p.y));else l=mod((q.y-p.y)*modInv(q.x-p.x));const x=mod(l*l-p.x-q.x);return{x,y:mod(l*(p.x-x)-p.y)}}
-function pointMul(k,point=G_POINT){let result=null,add=point;while(k>0n){if(k&1n)result=pointAdd(result,add);add=pointAdd(add,add);k>>=1n}return result}
-function privateKeyToAddress(pk){const d=BigInt(pk);if(d<=0n||d>=N_ORDER)throw new Error('Private key di luar range');const pub=pointMul(d);const bytes=new Uint8Array(64);const xb=hexToBytes(pub.x.toString(16).padStart(64,'0')),yb=hexToBytes(pub.y.toString(16).padStart(64,'0'));bytes.set(xb,0);bytes.set(yb,32);return '0x'+bytesToHex(keccak256(bytes).slice(12))}
-function rlpEncode(item){
-  if(Array.isArray(item)){const payload=concatBytes(item.map(rlpEncode));return concatBytes([rlpLength(payload.length,0xc0),payload])}
-  let bytes;if(typeof item==='bigint'){if(item===0n)bytes=new Uint8Array(0);else bytes=hexToBytes(item.toString(16))}else if(typeof item==='number')return rlpEncode(BigInt(item));else if(typeof item==='string')bytes=hexToBytes(item);else bytes=item;
-  if(bytes.length===1&&bytes[0]<128)return bytes;return concatBytes([rlpLength(bytes.length,0x80),bytes]);
-}
-function rlpLength(len,offset){if(len<56)return new Uint8Array([offset+len]);const lenBytes=hexToBytes(len.toString(16));return concatBytes([new Uint8Array([offset+55+lenBytes.length]),lenBytes])}
-function concatBytes(parts){let total=0;parts.forEach(p=>total+=p.length);const out=new Uint8Array(total);let off=0;parts.forEach(p=>{out.set(p,off);off+=p.length});return out}
-function signHash(hashBytes,pk){const d=BigInt(pk),z=BigInt('0x'+bytesToHex(hashBytes));while(true){const kb=new Uint8Array(32);crypto.getRandomValues(kb);const k=BigInt('0x'+bytesToHex(kb))% (N_ORDER-1n)+1n;const R=pointMul(k);const r=mod(R.x,N_ORDER);if(r===0n)continue;let s=mod(modInv(k,N_ORDER)*(z+r*d),N_ORDER);if(s===0n)continue;let yParity=Number(R.y&1n);if(s>N_ORDER/2n){s=N_ORDER-s;yParity^=1}return{yParity,r,s}}}
-// ===== Vault terenkripsi =====
-let vaultWallets=[];let autoTimer=null;let autoRunning=false;let autoDone=new Set();
-function b64(bytes){return btoa(String.fromCharCode(...bytes))}function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
-async function vaultKey(password,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-function normalizePk(line){let k=line.trim();if(!k)return null;if(!k.startsWith('0x'))k='0x'+k;if(!/^0x[0-9a-fA-F]{64}$/.test(k))throw new Error('Format private key tidak valid');return k.toLowerCase()}
-function renderWallets(){$('walletList').innerHTML=vaultWallets.map((w,i)=>'<div class="walletitem"><b>Wallet '+(i+1)+'</b><br>'+w.address+'</div>').join('');$('vaultStatus').innerHTML=vaultWallets.length?('<b class="ok">Vault unlocked:</b> '+vaultWallets.length+' wallet burner siap.'):'Vault terkunci / kosong.'}
-async function saveVault(){
-  const pass=$('vaultPass').value;if(pass.length<8){$('vaultStatus').innerHTML='<b class="bad">Password vault minimal 8 karakter.</b>';return}
-  try{
-    const lines=$('pkInput').value.split(/\n+/).map(normalizePk).filter(Boolean);
-    const existing=vaultWallets.map(w=>w.privateKey);
-    const merged=[...new Set([...existing,...lines])];
-    if(!merged.length)throw new Error('Tidak ada private key yang dimasukkan');
-    const wallets=merged.map(pk=>({privateKey:pk,address:privateKeyToAddress(pk)}));
-    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-    const key=await vaultKey(pass,salt);
-    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(merged)));
-    localStorage.setItem('henMintVault',JSON.stringify({salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher))}));
-    vaultWallets=wallets;$('pkInput').value='';renderWallets();
-  }catch(e){$('vaultStatus').innerHTML='<b class="bad">Save vault gagal:</b> '+(e.message||e)}
-}
-async function unlockVault(){
-  const pass=$('vaultPass').value;const raw=localStorage.getItem('henMintVault');
-  if(!raw){$('vaultStatus').innerHTML='<b class="bad">Belum ada vault tersimpan.</b>';return}
-  try{const d=JSON.parse(raw);const key=await vaultKey(pass,unb64(d.salt));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},key,unb64(d.cipher));const keys=JSON.parse(new TextDecoder().decode(plain));vaultWallets=keys.map(pk=>({privateKey:pk,address:privateKeyToAddress(pk)}));renderWallets()}
-  catch(e){$('vaultStatus').innerHTML='<b class="bad">Unlock gagal. Password salah atau vault rusak.</b>'}
-}
-function lockVault(){vaultWallets=[];stopAuto();renderWallets()}
-function deleteVault(){if(!confirm('Hapus vault terenkripsi dari browser ini?'))return;localStorage.removeItem('henMintVault');lockVault();$('vaultStatus').textContent='Vault dihapus dari browser ini.'}
-// ===== RPC manager =====
-function refreshRpcInput(){$('rpcInput').value=customRpc();$('rpcStatus').innerHTML='<b>'+selectedChain().name+'</b> RPC aktif:<br>'+customRpc()}
-async function testRpc(){
-  try{const url=$('rpcInput').value.trim();const res=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_chainId',params:[]})});const body=await res.json();const cid=parseInt(body.result,16);$('rpcStatus').innerHTML=cid===Number($('chain').value)?('<b class="ok">RPC valid</b> untuk chain '+cid):('<b class="bad">RPC chain mismatch:</b> RPC chain '+cid+', target '+$('chain').value)}
-  catch(e){$('rpcStatus').innerHTML='<b class="bad">Test RPC gagal:</b> '+(e.message||e)}
-}
-function saveRpc(){const url=$('rpcInput').value.trim();if(!/^https?:\/\//.test(url)){$('rpcStatus').innerHTML='<b class="bad">RPC URL tidak valid.</b>';return}const d=JSON.parse(localStorage.getItem('henMintRpc')||'{}');d[$('chain').value]=url;localStorage.setItem('henMintRpc',JSON.stringify(d));refreshRpcInput();testRpc()}
-function resetRpc(){const d=JSON.parse(localStorage.getItem('henMintRpc')||'{}');delete d[$('chain').value];localStorage.setItem('henMintRpc',JSON.stringify(d));refreshRpcInput()}
-// ===== Allowlist + auto mint vault =====
-function encodeAllowList(nft,fee,minter,qty,d){
-  const proof=d.proof||[];if(!Array.isArray(proof)||proof.some(x=>!/^0x[0-9a-fA-F]{64}$/.test(x)))throw new Error('Proof allowlist tidak valid');
-  const head=[padAddress(nft),padAddress(fee),padAddress(minter),padUint(qty),
-    padUint(BigInt(d.mintPriceWei||0)),padUint(BigInt(d.maxTotalMintableByWallet||0)),padUint(BigInt(d.startTime||0)),padUint(BigInt(d.endTime||0)),padUint(BigInt(d.dropStageIndex||0)),padUint(BigInt(d.maxTokenSupplyForStage||0)),padUint(BigInt(d.feeBps||0)),padUint(d.restrictFeeRecipients?1:0),
-    padUint(13*32)];
-  return SEL_MINT_ALLOWLIST+head.join('')+padUint(proof.length)+proof.map(x=>x.replace(/^0x/,'')).join('');
-}
-async function buildAutoTx(wallet){
-  const nft=$('nft').value.trim(),fee=$('fee').value.trim(),qty=Number($('qty').value),cap=parseEthToWei($('cap').value);
-  if($('autoMode').value!=='opensea'&&(!isAddress(nft)||!isAddress(fee)))throw new Error('Kontrak NFT / fee recipient belum valid');
-  let data,total,toAddress=SEADROP;
-  if($('autoMode').value==='opensea'){
-    const built=await buildOpenSeaMintTx(wallet,qty,cap);
-    data=built.data;total=built.total;toAddress=built.to;
-  }else if($('autoMode').value==='allowlist'){
-    const d=JSON.parse($('allowData').value||'{}');total=BigInt(d.mintPriceWei||0)*BigInt(qty);data=encodeAllowList(nft,fee,wallet.address,qty,d);
-  }else{
-    const p=await doPreview();if(!p)throw new Error('Preview gagal');if(!p.open)throw new Error('Public stage belum buka / sudah tutup');total=p.total;data=SEL_MINT_PUBLIC+padAddress(nft)+padAddress(fee)+padAddress(wallet.address)+padUint(qty);
-  }
-  if(total>cap)throw new Error('Total '+formatEth(total)+' melewati cap '+formatEth(cap));
-  const txCall={from:wallet.address,to:toAddress,value:'0x'+total.toString(16),data};
-  await rpcCall('eth_call',[txCall,'latest']); // eligibility + simulasi
-  const [nonceHex,balanceHex,gasHex,gasPriceHex]=await Promise.all([
-    rpcCall('eth_getTransactionCount',[wallet.address,'pending']),
-    rpcCall('eth_getBalance',[wallet.address,'latest']),
-    rpcCall('eth_estimateGas',[txCall]),
-    rpcCall('eth_gasPrice',[])
-  ]);
-  const nonce=BigInt(nonceHex),balance=BigInt(balanceHex),gasLimit=BigInt(gasHex)*115n/100n,gasPrice=BigInt(gasPriceHex);
-  let priority=gasPrice;try{priority=BigInt(await rpcCall('eth_maxPriorityFeePerGas',[]))}catch(e){}
-  if(priority>gasPrice)priority=gasPrice;
-  const needed=total+gasLimit*gasPrice;
-  if(balance<needed)throw new Error('Saldo kurang di '+short(wallet.address)+': punya '+formatEth(balance)+', butuh sekitar '+formatEth(needed));
-  return{chainId:BigInt($('chain').value),nonce,priority,maxFee:gasPrice,gasLimit,to:toAddress,total,data};
-}
-async function sendVaultTx(wallet,built){
-  const unsigned=[built.chainId,built.nonce,built.priority,built.maxFee,built.gasLimit,built.to,built.total,built.data,[]];
-  const payload=concatBytes([new Uint8Array([2]),rlpEncode(unsigned)]);
-  const sig=signHash(keccak256(payload),wallet.privateKey);
-  const signed=concatBytes([new Uint8Array([2]),rlpEncode([...unsigned,BigInt(sig.yParity),sig.r,sig.s])]);
-  return rpcCall('eth_sendRawTransaction',['0x'+bytesToHex(signed)]);
-}
-async function checkEligibility(mintIfArmed){
-  if(!vaultWallets.length){$('autoStatus').innerHTML='<b class="bad">Unlock vault dulu.</b> Auto mint memakai wallet burner dari vault.';return}
-  const results=[];
-  for(const wallet of vaultWallets){
-    const key=wallet.address+'|'+$('chain').value+'|'+$('nft').value.trim().toLowerCase()+'|'+$('autoMode').value;
-    if(autoDone.has(key)){results.push(short(wallet.address)+': sudah mint di sesi ini');continue}
-    try{
-      const built=await buildAutoTx(wallet);
-      if(mintIfArmed&&$('autoArm').checked){
-        const hash=await sendVaultTx(wallet,built);autoDone.add(key);
-        results.push(short(wallet.address)+': <a href="'+selectedChain().explorer+hash+'" target="_blank" rel="noopener">mint terkirim '+short(hash)+'</a>');
-      }else results.push(short(wallet.address)+': <b class="ok">ELIGIBLE</b>, total '+formatEth(built.total)+' '+(selectedChain().symbol||'ETH'));
-    }catch(e){results.push(short(wallet.address)+': belum eligible — '+(e.message||e))}
-  }
-  $('autoStatus').innerHTML=results.join('<br>');
-}
-async function autoLoop(){
-  if(autoRunning)return;autoRunning=true;
-  try{await checkEligibility(true)}finally{autoRunning=false}
-  if($('autoArm').checked){const sec=Math.max(3,Number($('pollSec').value)||10);autoTimer=setTimeout(autoLoop,sec*1000)}
-}
-function stopAuto(){if(autoTimer)clearTimeout(autoTimer);autoTimer=null;$('autoArm').checked=false;$('autoStatus').textContent='Auto system berhenti.'}
-$('saveVaultBtn').addEventListener('click',saveVault);
-$('unlockVaultBtn').addEventListener('click',unlockVault);
-$('lockVaultBtn').addEventListener('click',lockVault);
-$('deleteVaultBtn').addEventListener('click',deleteVault);
-$('saveRpcBtn').addEventListener('click',saveRpc);
-$('testRpcBtn').addEventListener('click',testRpc);
-$('resetRpcBtn').addEventListener('click',resetRpc);
-$('checkEligibilityBtn').addEventListener('click',()=>checkEligibility(false));
-$('stopAutoBtn').addEventListener('click',stopAuto);
-$('autoArm').addEventListener('change',e=>{if(e.target.checked){$('autoStatus').textContent='Auto mint ARMED. Memantau eligibility…';autoLoop()}else stopAuto()});
-$('chain').addEventListener('change',refreshRpcInput);
-refreshRpcInput();renderWallets();
-
-
-// ===== OpenSea API accounts (terenkripsi, per akun) =====
-let apiAccounts=[];
-function renderApiAccounts(){
-  $('apiList').innerHTML=apiAccounts.map((a,i)=>'<div class="walletitem"><b>'+a.label+'</b><br>API key: ••••'+a.apiKey.slice(-4)+(a.wallet?('<br>Wallet: '+a.wallet):'')+'</div>').join('');
-  $('apiStatus').innerHTML=apiAccounts.length?('<b class="ok">API accounts unlocked:</b> '+apiAccounts.length+' akun siap.'):'API accounts terkunci / kosong.';
-}
-async function encryptJson(password,obj){
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  const key=await vaultKey(password,salt);
-  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
-  return{salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher))};
-}
-async function decryptJson(password,raw){
-  const d=JSON.parse(raw);const key=await vaultKey(password,unb64(d.salt));
-  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},key,unb64(d.cipher));
-  return JSON.parse(new TextDecoder().decode(plain));
-}
-async function saveApiAccount(){
-  const pass=$('vaultPass').value,label=$('apiLabel').value.trim()||('Akun '+(apiAccounts.length+1)),apiKey=$('apiKey').value.trim(),wallet=$('apiWallet').value.trim();
-  if(pass.length<8){$('apiStatus').innerHTML='<b class="bad">Isi password vault minimal 8 karakter dulu.</b>';return}
-  if(!apiKey){$('apiStatus').innerHTML='<b class="bad">API key kosong.</b>';return}
-  if(wallet&&!isAddress(wallet)){$('apiStatus').innerHTML='<b class="bad">Wallet akun tidak valid.</b>';return}
-  try{
-    if(!apiAccounts.length&&localStorage.getItem('henMintApiAccounts')){try{apiAccounts=await decryptJson(pass,localStorage.getItem('henMintApiAccounts'))}catch(e){}}
-    apiAccounts=apiAccounts.filter(a=>a.label!==label&&a.apiKey!==apiKey);
-    apiAccounts.push({label,apiKey,wallet:wallet||''});
-    localStorage.setItem('henMintApiAccounts',JSON.stringify(await encryptJson(pass,apiAccounts)));
-    $('apiKey').value='';renderApiAccounts();
-  }catch(e){$('apiStatus').innerHTML='<b class="bad">Save API gagal:</b> '+(e.message||e)}
-}
-async function unlockApiAccounts(){
-  const pass=$('vaultPass').value,raw=localStorage.getItem('henMintApiAccounts');
-  if(!raw){$('apiStatus').innerHTML='<b class="bad">Belum ada API account tersimpan.</b>';return}
-  try{apiAccounts=await decryptJson(pass,raw);renderApiAccounts()}
-  catch(e){$('apiStatus').innerHTML='<b class="bad">Unlock API gagal. Password vault salah.</b>'}
-}
-function lockApiAccounts(){apiAccounts=[];renderApiAccounts()}
-function deleteApiAccounts(){if(!confirm('Hapus semua OpenSea API account dari browser ini?'))return;localStorage.removeItem('henMintApiAccounts');lockApiAccounts()}
-function apiAccountForWallet(wallet){
-  if(!apiAccounts.length)throw new Error('Unlock / tambahkan OpenSea API account dulu');
-  return apiAccounts.find(a=>a.wallet&&a.wallet.toLowerCase()===wallet.address.toLowerCase())||apiAccounts[0];
-}
-async function openSeaFetch(path,apiKey,options={}){
-  const res=await fetch('https://api.opensea.io/api/v2'+path,{...options,headers:{'accept':'application/json','content-type':'application/json','x-api-key':apiKey,...(options.headers||{})}});
-  const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
-  if(!res.ok)throw new Error('OpenSea API '+res.status+': '+JSON.stringify(body).slice(0,500));
-  return body;
-}
-async function testDropApi(){
-  const slug=$('slug').value.trim();
-  if(!slug){$('apiStatus').innerHTML='<b class="bad">Isi slug drop dulu.</b>';return}
-  if(!apiAccounts.length)await unlockApiAccounts();
-  if(!apiAccounts.length)return;
-  try{
-    const drop=await openSeaFetch('/drops/'+encodeURIComponent(slug),apiAccounts[0].apiKey);
-    const stages=drop.stages||drop.drop_stages||[];
-    $('apiStatus').innerHTML='<b class="ok">Drop API terbaca:</b> '+slug+'<br>Stage: '+stages.length+'<br><span style="word-break:break-word">'+JSON.stringify(stages).slice(0,900)+'</span>';
-  }catch(e){$('apiStatus').innerHTML='<b class="bad">Test Drop API gagal:</b> '+(e.message||e)}
-}
-async function buildOpenSeaMintTx(wallet,qty,cap){
-  const slug=$('slug').value.trim();if(!slug)throw new Error('Slug drop OpenSea belum diisi');
-  const acct=apiAccountForWallet(wallet);
-  const body={minter:wallet.address,quantity:qty,max_mint_price:cap.toString()};
-  const res=await openSeaFetch('/drops/'+encodeURIComponent(slug)+'/mint',acct.apiKey,{method:'POST',body:JSON.stringify(body)});
-  const tx=res.transaction||res.tx||res;
-  const to=tx.to||res.to,data=tx.data||res.data;
-  let value=tx.value??res.value??'0';
-  if(!isAddress(to)||!/^0x[0-9a-fA-F]*$/.test(data||''))throw new Error('Respons mint OpenSea tidak lengkap: '+JSON.stringify(res).slice(0,500));
-  const total=typeof value==='string'&&value.startsWith('0x')?BigInt(value):BigInt(value);
-  if(total>cap)throw new Error('Total OpenSea API '+formatEth(total)+' melewati cap '+formatEth(cap));
-  return{to,data,total,stage:res.stage_uuid||res.stage_type||''};
-}
-$('saveApiBtn').addEventListener('click',saveApiAccount);
-$('unlockApiBtn').addEventListener('click',unlockApiAccounts);
-$('lockApiBtn').addEventListener('click',lockApiAccounts);
-$('deleteApiBtn').addEventListener('click',deleteApiAccounts);
-$('testApiBtn').addEventListener('click',testDropApi);
-renderApiAccounts();
-
 </script>
 </body>
 </html>
