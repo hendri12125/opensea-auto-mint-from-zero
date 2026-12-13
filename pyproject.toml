@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hen-auto-mint"
+version = "0.1.0"
+description = "Original OpenSea SeaDrop auto mint bot with preview, caps, and dry-run by default"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "coincurve==21.0.0",
+  "eth-abi==5.2.0",
+  "eth-account==0.13.7",
+  "eth-utils==6.0.0",
+  "httpx[http2]==0.28.1",
+]
+
+[project.scripts]
+hen-mint = "hen_mint.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hen_mint"]
