@@ -52,6 +52,9 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <input id="nft" placeholder="0x..." autocomplete="off" spellcheck="false">
 <div class="hint">Alamat kontrak koleksi/drop SeaDrop, bukan link OpenSea dan bukan alamat wallet.</div>
 
+<label for="slug">Slug drop OpenSea (mode API)</label>
+<input id="slug" placeholder="contoh: nama-koleksi" autocomplete="off" spellcheck="false">
+<div class="hint">Slug dari URL OpenSea, misalnya opensea.io/collection/<b>nama-koleksi</b>. Dipakai mode OpenSea API.</div>
 <label for="fee">Fee recipient</label>
 <input id="fee" placeholder="0x..." autocomplete="off" spellcheck="false">
 <div class="actions" style="margin-top:10px"><button class="btn ghost" id="feeBtn" type="button">Ambil fee recipient dari kontrak</button></div>
@@ -104,6 +107,27 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <div class="walletlist" id="walletList"></div>
 </div>
 
+
+<div class="panel" style="grid-column:1/-1">
+<h2>OpenSea API Accounts</h2>
+<p class="sub">Satu akun OpenSea = satu API key. Tambahkan banyak akun di sini; API key disimpan <b>terenkripsi</b> di browser ini memakai password vault yang sama, tidak dikirim ke server kami. Untuk web publik, jangan bagikan API key kamu ke orang lain.</p>
+<div class="row">
+<div><label for="apiLabel">Nama akun</label><input id="apiLabel" placeholder="Akun 1" autocomplete="off"></div>
+<div><label for="apiWallet">Wallet akun ini (opsional)</label><input id="apiWallet" placeholder="0x..." autocomplete="off" spellcheck="false"></div>
+</div>
+<label for="apiKey">OpenSea API key</label>
+<input id="apiKey" type="password" placeholder="API key akun OpenSea" autocomplete="off">
+<div class="actions">
+<button class="btn" id="saveApiBtn" type="button">Add + Save API</button>
+<button class="btn ghost" id="unlockApiBtn" type="button">Unlock API Accounts</button>
+<button class="btn ghost" id="lockApiBtn" type="button">Lock API</button>
+<button class="btn ghost" id="deleteApiBtn" type="button">Hapus Semua API</button>
+<button class="btn ghost" id="testApiBtn" type="button">Test Drop API</button>
+</div>
+<div class="status" id="apiStatus" style="margin-top:14px">API accounts terkunci. Isi password vault di panel Vault, lalu Unlock API Accounts.</div>
+<div class="walletlist" id="apiList"></div>
+</div>
+
 <div class="panel">
 <h2>RPC Manager</h2>
 <p class="sub">Add, change, dan save RPC per chain. RPC tersimpan di browser ini dan dipakai untuk preview, eligibility check, simulasi, dan auto mint vault.</p>
@@ -119,7 +143,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <h2 style="margin-top:28px">Auto System</h2>
 <p class="sub">Sistem otomatis yang berkembang: pantau eligibility, lalu mint otomatis kalau eligible, harga di bawah cap, saldo cukup, dan simulasi lolos. Untuk WL, proof resmi harus kamu tempel; tugas follow/like palsu tidak diautomasi.</p>
 <label for="autoMode">Mode otomatis</label>
-<select id="autoMode"><option value="public">Public stage</option><option value="allowlist">Allowlist / WL proof</option></select>
+<select id="autoMode"><option value="public">Public stage</option><option value="allowlist">Allowlist / WL proof</option><option value="opensea">OpenSea API (eligibility + build tx)</option></select>
 <label for="allowData">Data allowlist JSON (khusus mode WL)</label>
 <textarea id="allowData" placeholder='{"mintPriceWei":"0","maxTotalMintableByWallet":1,"startTime":0,"endTime":0,"dropStageIndex":0,"maxTokenSupplyForStage":0,"feeBps":0,"restrictFeeRecipients":true,"proof":["0x..."]}'></textarea>
 <label for="pollSec">Cek eligibility tiap (detik)</label>
@@ -183,8 +207,8 @@ function wordBig(w){return BigInt('0x'+(w||'0'))}
 function formatEth(wei){const s=wei.toString().padStart(19,'0');const whole=s.slice(0,-18)||'0';let frac=s.slice(-18).replace(/0+$/,'');return frac?whole+'.'+frac:whole}
 function parseEthToWei(v){const t=String(v||'0').trim();if(!/^\d+(\.\d+)?$/.test(t))throw new Error('Batas harga tidak valid');const [w,f='']=t.split('.');return BigInt(w)*1000000000000000000n+BigInt((f+'000000000000000000').slice(0,18)||'0')}
 function selectedChain(){return CHAINS[Number($('chain').value)]}
-function saveInputs(){localStorage.setItem('henMintInputs',JSON.stringify({chain:$('chain').value,nft:$('nft').value,fee:$('fee').value,qty:$('qty').value,cap:$('cap').value}))}
-function loadInputs(){try{const d=JSON.parse(localStorage.getItem('henMintInputs')||'{}');if(d.chain)$('chain').value=d.chain;if(d.nft)$('nft').value=d.nft;if(d.fee)$('fee').value=d.fee;if(d.qty)$('qty').value=d.qty;if(d.cap!==undefined)$('cap').value=d.cap}catch(e){}}
+function saveInputs(){localStorage.setItem('henMintInputs',JSON.stringify({chain:$('chain').value,nft:$('nft').value,slug:$('slug').value,fee:$('fee').value,qty:$('qty').value,cap:$('cap').value}))}
+function loadInputs(){try{const d=JSON.parse(localStorage.getItem('henMintInputs')||'{}');if(d.chain)$('chain').value=d.chain;if(d.nft)$('nft').value=d.nft;if(d.slug)$('slug').value=d.slug;if(d.fee)$('fee').value=d.fee;if(d.qty)$('qty').value=d.qty;if(d.cap!==undefined)$('cap').value=d.cap}catch(e){}}
 function customRpc(){try{const d=JSON.parse(localStorage.getItem('henMintRpc')||'{}');return d[$('chain').value]||selectedChain().rpc}catch(e){return selectedChain().rpc}}
 async function rpcCall(method,params){
   const res=await fetch(customRpc(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
@@ -294,7 +318,7 @@ $('connectBtn').addEventListener('click',connect);
 $('feeBtn').addEventListener('click',fetchFee);
 $('previewBtn').addEventListener('click',doPreview);
 $('mintBtn').addEventListener('click',doMint);
-['chain','nft','fee','qty','cap'].forEach(id=>$(id).addEventListener('input',()=>{preview=null;saveInputs();updateMintButton()}));
+['chain','nft','slug','fee','qty','cap'].forEach(id=>$(id).addEventListener('input',()=>{preview=null;saveInputs();updateMintButton()}));
 loadInputs();
 if(window.ethereum){
   window.ethereum.request({method:'eth_accounts'}).then(async accounts=>{
@@ -375,15 +399,18 @@ function encodeAllowList(nft,fee,minter,qty,d){
 }
 async function buildAutoTx(wallet){
   const nft=$('nft').value.trim(),fee=$('fee').value.trim(),qty=Number($('qty').value),cap=parseEthToWei($('cap').value);
-  if(!isAddress(nft)||!isAddress(fee))throw new Error('Kontrak NFT / fee recipient belum valid');
-  let data,total;
-  if($('autoMode').value==='allowlist'){
+  if($('autoMode').value!=='opensea'&&(!isAddress(nft)||!isAddress(fee)))throw new Error('Kontrak NFT / fee recipient belum valid');
+  let data,total,toAddress=SEADROP;
+  if($('autoMode').value==='opensea'){
+    const built=await buildOpenSeaMintTx(wallet,qty,cap);
+    data=built.data;total=built.total;toAddress=built.to;
+  }else if($('autoMode').value==='allowlist'){
     const d=JSON.parse($('allowData').value||'{}');total=BigInt(d.mintPriceWei||0)*BigInt(qty);data=encodeAllowList(nft,fee,wallet.address,qty,d);
   }else{
     const p=await doPreview();if(!p)throw new Error('Preview gagal');if(!p.open)throw new Error('Public stage belum buka / sudah tutup');total=p.total;data=SEL_MINT_PUBLIC+padAddress(nft)+padAddress(fee)+padAddress(wallet.address)+padUint(qty);
   }
   if(total>cap)throw new Error('Total '+formatEth(total)+' melewati cap '+formatEth(cap));
-  const txCall={from:wallet.address,to:SEADROP,value:'0x'+total.toString(16),data};
+  const txCall={from:wallet.address,to:toAddress,value:'0x'+total.toString(16),data};
   await rpcCall('eth_call',[txCall,'latest']); // eligibility + simulasi
   const [nonceHex,balanceHex,gasHex,gasPriceHex]=await Promise.all([
     rpcCall('eth_getTransactionCount',[wallet.address,'pending']),
@@ -396,7 +423,7 @@ async function buildAutoTx(wallet){
   if(priority>gasPrice)priority=gasPrice;
   const needed=total+gasLimit*gasPrice;
   if(balance<needed)throw new Error('Saldo kurang di '+short(wallet.address)+': punya '+formatEth(balance)+', butuh sekitar '+formatEth(needed));
-  return{chainId:BigInt($('chain').value),nonce,priority,maxFee:gasPrice,gasLimit,to:SEADROP,total,data};
+  return{chainId:BigInt($('chain').value),nonce,priority,maxFee:gasPrice,gasLimit,to:toAddress,total,data};
 }
 async function sendVaultTx(wallet,built){
   const unsigned=[built.chainId,built.nonce,built.priority,built.maxFee,built.gasLimit,built.to,built.total,built.data,[]];
@@ -439,6 +466,86 @@ $('stopAutoBtn').addEventListener('click',stopAuto);
 $('autoArm').addEventListener('change',e=>{if(e.target.checked){$('autoStatus').textContent='Auto mint ARMED. Memantau eligibility…';autoLoop()}else stopAuto()});
 $('chain').addEventListener('change',refreshRpcInput);
 refreshRpcInput();renderWallets();
+
+
+// ===== OpenSea API accounts (terenkripsi, per akun) =====
+let apiAccounts=[];
+function renderApiAccounts(){
+  $('apiList').innerHTML=apiAccounts.map((a,i)=>'<div class="walletitem"><b>'+a.label+'</b><br>API key: ••••'+a.apiKey.slice(-4)+(a.wallet?('<br>Wallet: '+a.wallet):'')+'</div>').join('');
+  $('apiStatus').innerHTML=apiAccounts.length?('<b class="ok">API accounts unlocked:</b> '+apiAccounts.length+' akun siap.'):'API accounts terkunci / kosong.';
+}
+async function encryptJson(password,obj){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await vaultKey(password,salt);
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+  return{salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher))};
+}
+async function decryptJson(password,raw){
+  const d=JSON.parse(raw);const key=await vaultKey(password,unb64(d.salt));
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},key,unb64(d.cipher));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function saveApiAccount(){
+  const pass=$('vaultPass').value,label=$('apiLabel').value.trim()||('Akun '+(apiAccounts.length+1)),apiKey=$('apiKey').value.trim(),wallet=$('apiWallet').value.trim();
+  if(pass.length<8){$('apiStatus').innerHTML='<b class="bad">Isi password vault minimal 8 karakter dulu.</b>';return}
+  if(!apiKey){$('apiStatus').innerHTML='<b class="bad">API key kosong.</b>';return}
+  if(wallet&&!isAddress(wallet)){$('apiStatus').innerHTML='<b class="bad">Wallet akun tidak valid.</b>';return}
+  try{
+    if(!apiAccounts.length&&localStorage.getItem('henMintApiAccounts')){try{apiAccounts=await decryptJson(pass,localStorage.getItem('henMintApiAccounts'))}catch(e){}}
+    apiAccounts=apiAccounts.filter(a=>a.label!==label&&a.apiKey!==apiKey);
+    apiAccounts.push({label,apiKey,wallet:wallet||''});
+    localStorage.setItem('henMintApiAccounts',JSON.stringify(await encryptJson(pass,apiAccounts)));
+    $('apiKey').value='';renderApiAccounts();
+  }catch(e){$('apiStatus').innerHTML='<b class="bad">Save API gagal:</b> '+(e.message||e)}
+}
+async function unlockApiAccounts(){
+  const pass=$('vaultPass').value,raw=localStorage.getItem('henMintApiAccounts');
+  if(!raw){$('apiStatus').innerHTML='<b class="bad">Belum ada API account tersimpan.</b>';return}
+  try{apiAccounts=await decryptJson(pass,raw);renderApiAccounts()}
+  catch(e){$('apiStatus').innerHTML='<b class="bad">Unlock API gagal. Password vault salah.</b>'}
+}
+function lockApiAccounts(){apiAccounts=[];renderApiAccounts()}
+function deleteApiAccounts(){if(!confirm('Hapus semua OpenSea API account dari browser ini?'))return;localStorage.removeItem('henMintApiAccounts');lockApiAccounts()}
+function apiAccountForWallet(wallet){
+  if(!apiAccounts.length)throw new Error('Unlock / tambahkan OpenSea API account dulu');
+  return apiAccounts.find(a=>a.wallet&&a.wallet.toLowerCase()===wallet.address.toLowerCase())||apiAccounts[0];
+}
+async function openSeaFetch(path,apiKey,options={}){
+  const res=await fetch('https://api.opensea.io/api/v2'+path,{...options,headers:{'accept':'application/json','content-type':'application/json','x-api-key':apiKey,...(options.headers||{})}});
+  const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
+  if(!res.ok)throw new Error('OpenSea API '+res.status+': '+JSON.stringify(body).slice(0,500));
+  return body;
+}
+async function testDropApi(){
+  const slug=$('slug').value.trim();
+  if(!slug){$('apiStatus').innerHTML='<b class="bad">Isi slug drop dulu.</b>';return}
+  if(!apiAccounts.length)await unlockApiAccounts();
+  if(!apiAccounts.length)return;
+  try{
+    const drop=await openSeaFetch('/drops/'+encodeURIComponent(slug),apiAccounts[0].apiKey);
+    const stages=drop.stages||drop.drop_stages||[];
+    $('apiStatus').innerHTML='<b class="ok">Drop API terbaca:</b> '+slug+'<br>Stage: '+stages.length+'<br><span style="word-break:break-word">'+JSON.stringify(stages).slice(0,900)+'</span>';
+  }catch(e){$('apiStatus').innerHTML='<b class="bad">Test Drop API gagal:</b> '+(e.message||e)}
+}
+async function buildOpenSeaMintTx(wallet,qty,cap){
+  const slug=$('slug').value.trim();if(!slug)throw new Error('Slug drop OpenSea belum diisi');
+  const acct=apiAccountForWallet(wallet);
+  const body={minter:wallet.address,quantity:qty,max_mint_price:cap.toString()};
+  const res=await openSeaFetch('/drops/'+encodeURIComponent(slug)+'/mint',acct.apiKey,{method:'POST',body:JSON.stringify(body)});
+  const tx=res.transaction||res.tx||res;
+  const to=tx.to||res.to,data=tx.data||res.data;
+  let value=tx.value??res.value??'0';
+  if(!isAddress(to)||!/^0x[0-9a-fA-F]*$/.test(data||''))throw new Error('Respons mint OpenSea tidak lengkap: '+JSON.stringify(res).slice(0,500));
+  const total=typeof value==='string'&&value.startsWith('0x')?BigInt(value):BigInt(value);
+  if(total>cap)throw new Error('Total OpenSea API '+formatEth(total)+' melewati cap '+formatEth(cap));
+  return{to,data,total,stage:res.stage_uuid||res.stage_type||''};
+}
+$('saveApiBtn').addEventListener('click',saveApiAccount);
+$('unlockApiBtn').addEventListener('click',unlockApiAccounts);
+$('lockApiBtn').addEventListener('click',lockApiAccounts);
+$('deleteApiBtn').addEventListener('click',deleteApiAccounts);
+$('testApiBtn').addEventListener('click',testDropApi);
+renderApiAccounts();
 
 </script>
 </body>
