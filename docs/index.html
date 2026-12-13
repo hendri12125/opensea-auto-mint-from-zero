@@ -4,36 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hen Auto Mint — OpenSea SeaDrop</title>
-<meta name="description" content="Bot auto mint OpenSea SeaDrop yang ditulis dari nol: preview on-chain, simulasi, cap harga, cap gas, multi-wallet burner, dry-run default.">
+<meta name="description" content="Mint OpenSea SeaDrop langsung dari browser: connect wallet, preview harga on-chain, cap harga, lalu mint dengan konfirmasi wallet kamu sendiri.">
 <style>
-:root{--bg:#070707;--panel:#111;--line:#2a2a2a;--gold:#f0b90b;--text:#f5f1e6;--muted:#aaa39a;--green:#37d67a}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,rgba(240,185,11,.22),transparent 60%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:28px 20px 70px}nav{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-weight:900;letter-spacing:.08em}.brand span{color:var(--gold)}.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#111;text-decoration:none;font-weight:800;padding:13px 18px;border-radius:999px;border:1px solid var(--gold)}.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
-.hero{padding:78px 0 54px;max-width:880px}.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(44px,8vw,92px);line-height:.92;margin:16px 0 20px;letter-spacing:-.04em}h1 em{color:var(--gold);font-style:normal}.lead{font-size:clamp(17px,2.4vw,22px);line-height:1.55;color:var(--muted);max-width:760px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px 0}.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:22px;padding:22px}.card b{display:block;font-size:18px;margin-bottom:8px}.card p{color:var(--muted);line-height:1.55;margin:0}.num{color:var(--gold);font-weight:900}
-.panel{background:#0d0d0d;border:1px solid var(--line);border-radius:26px;overflow:hidden;margin:28px 0}.bar{display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}.dot{width:11px;height:11px;border-radius:50%;background:#333}.dot:first-child{background:var(--gold)}pre{margin:0;padding:22px;overflow:auto;line-height:1.65;color:#e8e2d5}code .g{color:var(--green)}code .y{color:var(--gold)}code .m{color:#8b857c}
-section{padding:34px 0}h2{font-size:clamp(30px,5vw,52px);letter-spacing:-.03em;margin:0 0 14px}.sub{color:var(--muted);line-height:1.6;max-width:760px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}.step{border-top:2px solid var(--gold);padding-top:16px}.step p{color:var(--muted);line-height:1.55}
-.warn{border:1px solid rgba(240,185,11,.45);background:rgba(240,185,11,.08);border-radius:20px;padding:20px;line-height:1.6;color:#f3e5bd}footer{border-top:1px solid var(--line);padding-top:24px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:820px){.grid,.steps{grid-template-columns:1fr}.hero{padding-top:48px}nav{align-items:flex-start}.btn{padding:11px 14px}}
+:root{--bg:#070707;--panel:#101010;--line:#2b2b2b;--gold:#f0b90b;--text:#f6f1e7;--muted:#aaa39a;--green:#37d67a;--red:#ff6b6b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 520px at 82% -10%,rgba(240,185,11,.22),transparent 60%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:inherit}.wrap{max-width:1160px;margin:auto;padding:26px 20px 70px}nav{display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{font-weight:900;letter-spacing:.08em}.brand span{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gold);color:#111;text-decoration:none;font-weight:850;padding:13px 18px;border-radius:999px;border:1px solid var(--gold);cursor:pointer;font-size:15px}.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}.btn:disabled{opacity:.42;cursor:not-allowed}.btn.big{width:100%;padding:16px 18px;font-size:17px}
+.hero{padding:62px 0 34px;max-width:900px}.eyebrow{color:var(--gold);font-weight:850;letter-spacing:.18em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(44px,8vw,92px);line-height:.92;margin:16px 0 20px;letter-spacing:-.04em}h1 em{color:var(--gold);font-style:normal}.lead{font-size:clamp(17px,2.4vw,22px);line-height:1.55;color:var(--muted);max-width:780px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}.panel{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:26px;padding:24px}.panel h2{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}.sub{color:var(--muted);line-height:1.55;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#d8d0c2;margin:16px 0 8px}input,select{width:100%;background:#080808;border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px 15px;font-size:16px;outline:none}input:focus,select:focus{border-color:var(--gold)}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:13px;color:var(--muted);line-height:1.45;margin-top:7px}
+.status{border:1px solid var(--line);background:#080808;border-radius:18px;padding:16px;line-height:1.55;color:var(--muted);word-break:break-word}.status b{color:var(--text)}.ok{color:var(--green)!important}.bad{color:var(--red)!important}.gold{color:var(--gold)!important}
+.kv{display:grid;grid-template-columns:1fr auto;gap:10px 16px;margin-top:14px}.kv div:nth-child(odd){color:var(--muted)}.kv div:nth-child(even){font-weight:800;text-align:right;word-break:break-word}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px 0}.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:22px;padding:22px}.card b{display:block;font-size:18px;margin:8px 0}.card p{color:var(--muted);line-height:1.55;margin:0}.num{color:var(--gold);font-weight:900}
+pre{margin:0;padding:22px;overflow:auto;line-height:1.65;color:#e8e2d5;background:#0d0d0d;border:1px solid var(--line);border-radius:22px}code .g{color:var(--green)}code .y{color:var(--gold)}code .m{color:#8b857c}
+.warn{border:1px solid rgba(240,185,11,.45);background:rgba(240,185,11,.08);border-radius:20px;padding:20px;line-height:1.6;color:#f3e5bd}footer{border-top:1px solid var(--line);padding-top:24px;margin-top:38px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.layout,.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.hero{padding-top:42px}}
 </style>
 </head>
 <body><div class="wrap">
 <nav><div class="brand">HEN <span>AUTO MINT</span></div><a class="btn ghost" href="https://github.com/hendri12125/opensea-auto-mint-from-zero">Lihat Repo</a></nav>
 <header class="hero">
-<div class="eyebrow">Build from zero · OpenSea SeaDrop</div>
-<h1>Auto mint.<br><em>Tanpa nebak.</em></h1>
-<p class="lead">Bot mint SeaDrop yang ditulis dari nol untuk Hen: baca harga langsung dari kontrak, simulasi dulu, kunci cap harga dan gas, lalu eksekusi hanya setelah konfirmasi eksplisit.</p>
-<div class="actions"><a class="btn" href="#cara">Cara pakai</a><a class="btn ghost" href="#keamanan">Keamanan</a></div>
+<div class="eyebrow">Build from zero · OpenSea SeaDrop · Web Mint</div>
+<h1>Mint langsung.<br><em>Tanpa nebak.</em></h1>
+<p class="lead">Connect wallet, masukkan kontrak NFT SeaDrop, preview harga langsung dari kontrak, kunci batas harga, lalu mint dari wallet kamu sendiri. Website ini tidak pernah meminta private key.</p>
 </header>
+
+<main class="layout" id="mint">
+<section class="panel">
+<h2>Panel Mint</h2>
+<p class="sub">Untuk SeaDrop <b>public mint</b>. Allowlist/signed mint butuh proof atau signature resmi dari drop-nya, jadi tidak ditebak di sini.</p>
+<button class="btn" id="connectBtn" type="button">Connect Wallet</button>
+<div class="status" id="walletStatus" style="margin-top:14px">Wallet belum terhubung. Di HP, buka halaman ini dari browser bawaan MetaMask/OKX Wallet kalau tombol connect tidak menemukan wallet.</div>
+
+<label for="chain">Chain</label>
+<select id="chain">
+<option value="1">Ethereum</option>
+<option value="8453">Base</option>
+<option value="137">Polygon</option>
+<option value="42161">Arbitrum One</option>
+<option value="10">Optimism</option>
+</select>
+
+<label for="nft">Kontrak NFT</label>
+<input id="nft" placeholder="0x..." autocomplete="off" spellcheck="false">
+<div class="hint">Alamat kontrak koleksi/drop SeaDrop, bukan link OpenSea dan bukan alamat wallet.</div>
+
+<label for="fee">Fee recipient</label>
+<input id="fee" placeholder="0x..." autocomplete="off" spellcheck="false">
+<div class="actions" style="margin-top:10px"><button class="btn ghost" id="feeBtn" type="button">Ambil fee recipient dari kontrak</button></div>
+
+<div class="row">
+<div><label for="qty">Quantity</label><input id="qty" type="number" min="1" max="100" step="1" value="1"></div>
+<div><label for="cap">Batas total harga (ETH)</label><input id="cap" type="number" min="0" step="0.000001" value="0"></div>
+</div>
+<div class="hint">Isi batas total harga. Kalau total on-chain melewati batas ini, tombol mint tetap terkunci. Untuk freemint isi 0.</div>
+
+<div class="actions">
+<button class="btn ghost" id="previewBtn" type="button">Preview Drop</button>
+</div>
+<div class="status" id="previewStatus" style="margin-top:14px">Belum preview. Preview membaca harga, waktu fase, dan batas per wallet langsung dari SeaDrop.</div>
+<button class="btn big" id="mintBtn" type="button" disabled style="margin-top:18px">Mint Sekarang</button>
+<div class="status" id="txStatus" style="margin-top:14px">Transaksi hanya dikirim setelah kamu konfirmasi di wallet. Gas dibayar terpisah dari harga mint.</div>
+</section>
+
+<aside class="panel">
+<h2>Cara pakainya</h2>
+<p class="sub">Sangar, tapi terkunci. Urutannya memang dibuat supaya tidak asal tembak.</p>
+<div class="kv">
+<div>1. Connect</div><div>Wallet burner</div>
+<div>2. Target</div><div>Kontrak NFT</div>
+<div>3. Preview</div><div>Harga on-chain</div>
+<div>4. Cap</div><div>Batas total</div>
+<div>5. Mint</div><div>Konfirmasi wallet</div>
+</div>
+<div class="warn" style="margin-top:20px"><b>Jangan pakai wallet utama untuk mint berisiko.</b> Pakai wallet burner, isi seperlunya. Website ini tidak meminta seed phrase atau private key. Kalau ada halaman yang memintanya, itu penipuan.</div>
+<div class="status" style="margin-top:16px"><b>SeaDrop</b><br>0x00005EA00Ac477B1030CE78506496e8C2a9F5B87<br><br><b>Mode</b><br>Public mint saja. Harga dibaca ulang sebelum transaksi dibuat.</div>
+</aside>
+</main>
+
 <div class="grid">
 <article class="card"><span class="num">01</span><b>Preview on-chain</b><p>Harga, waktu fase, batas per wallet, dan fee dibaca dari kontrak SeaDrop sebelum transaksi dibuat.</p></article>
-<article class="card"><span class="num">02</span><b>Simulasi dulu</b><p><code>eth_call</code> dan estimasi gas wajib lolos. Gagal simulasi berarti tidak ada transaksi yang dikirim.</p></article>
-<article class="card"><span class="num">03</span><b>Cap keras</b><p>Total harga dan gas price punya batas. Harga berubah melewati cap, bot batal sendiri.</p></article>
-<article class="card"><span class="num">04</span><b>Multi-wallet burner</b><p>Wallet dibaca dari file lokal terkunci. Private key tidak dicetak ke log dan tidak dikirim ke server.</p></article>
-<article class="card"><span class="num">05</span><b>Mode watch</b><p>Menunggu waktu fase yang sudah diatur, lalu menjalankan konfigurasi yang sudah di-arm.</p></article>
-<article class="card"><span class="num">06</span><b>Dry-run default</b><p>Tanpa flag konfirmasi dana asli, bot hanya preview dan simulasi. Tidak ada mint diam-diam.</p></article>
+<article class="card"><span class="num">02</span><b>Cap harga</b><p>Total harga punya batas yang kamu tentukan. Lewat batas, mint tidak bisa jalan dari panel ini.</p></article>
+<article class="card"><span class="num">03</span><b>Wallet kamu yang tanda tangan</b><p>Transaksi dibuat di browser dan dikonfirmasi di MetaMask/OKX Wallet. Tidak ada private key di website.</p></article>
 </div>
-<div class="panel"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><pre><code><span class="m"># cek wallet publik dan koneksi RPC</span>
+
+<section>
+<h2 style="font-size:clamp(30px,5vw,52px);letter-spacing:-.03em;margin:0 0 14px">Versi bot lokal juga ada.</h2>
+<p class="sub">Repo-nya berisi bot Python untuk preview, simulasi, cap harga/gas, multi-wallet burner, dan mode watch terjadwal. Default dry-run.</p>
+<pre><code><span class="m"># cek wallet publik dan koneksi RPC</span>
 hen-mint doctor --config config.json
 
 <span class="m"># baca harga dan status drop dari kontrak</span>
@@ -43,14 +101,153 @@ hen-mint preview --config config.json
 hen-mint mint --config config.json
 
 <span class="y"># eksekusi asli hanya setelah preview benar</span>
-hen-mint mint --config config.json <span class="g">--execute --i-understand-real-funds</span></code></pre></div>
-<section id="cara"><h2>Alurnya jelas.</h2><p class="sub">Tidak ada approval token, tidak ada transfer otomatis, dan tidak ada tebakan untuk allowlist atau signed mint. Versi ini fokus ke SeaDrop public mint.</p>
-<div class="steps">
-<div class="step"><b>1. Siapkan burner</b><p>Wallet khusus mint, isi seperlunya, file kunci mode 600.</p></div>
-<div class="step"><b>2. Isi target</b><p>Kontrak NFT, fee recipient, quantity, cap harga, dan cap gas.</p></div>
-<div class="step"><b>3. Preview</b><p>Bot membaca drop on-chain dan menolak harga di atas cap.</p></div>
-<div class="step"><b>4. Konfirmasi</b><p>Eksekusi hanya dengan flag eksplisit setelah simulasi lolos.</p></div>
-</div></section>
-<section id="keamanan"><h2>Sangar, tapi terkunci.</h2><div class="warn"><b>Jangan pakai wallet utama.</b> Gunakan wallet burner khusus mint. Jangan commit <code>.env</code>, <code>config.json</code>, atau <code>wallets.txt</code>. Signing dilakukan lokal di mesin kamu; website ini hanya halaman proyek dan tidak menjalankan mint dari browser.</div></section>
+hen-mint mint --config config.json <span class="g">--execute --i-understand-real-funds</span></code></pre>
+</section>
 <footer><span>Hen Auto Mint · ditulis dari nol</span><a href="https://github.com/hendri12125/opensea-auto-mint-from-zero">github.com/hendri12125/opensea-auto-mint-from-zero</a></footer>
-</div></body></html>
+</div>
+
+<script>
+const SEADROP='0x00005EA00Ac477B1030CE78506496e8C2a9F5B87';
+const SEL_GET_PUBLIC_DROP='0xbc6a629c';
+const SEL_MINT_PUBLIC='0x161ac21f';
+const SEL_FEE_RECIPIENTS='0x68632274';
+const CHAINS={
+ 1:{name:'Ethereum',hex:'0x1',rpc:'https://ethereum-rpc.publicnode.com',explorer:'https://etherscan.io/tx/'},
+ 8453:{name:'Base',hex:'0x2105',rpc:'https://mainnet.base.org',explorer:'https://basescan.org/tx/'},
+ 137:{name:'Polygon',hex:'0x89',rpc:'https://polygon-bor-rpc.publicnode.com',explorer:'https://polygonscan.com/tx/'},
+ 42161:{name:'Arbitrum One',hex:'0xa4b1',rpc:'https://arb1.arbitrum.io/rpc',explorer:'https://arbiscan.io/tx/'},
+ 10:{name:'Optimism',hex:'0xa',rpc:'https://mainnet.optimism.io',explorer:'https://optimistic.etherscan.io/tx/'}
+};
+const $=id=>document.getElementById(id);
+let account=null, preview=null;
+function short(a){return a?a.slice(0,6)+'…'+a.slice(-4):''}
+function isAddress(a){return /^0x[0-9a-fA-F]{40}$/.test((a||'').trim())}
+function padAddress(a){return a.toLowerCase().replace(/^0x/,'').padStart(64,'0')}
+function padUint(n){return BigInt(n).toString(16).padStart(64,'0')}
+function words(hex){const h=hex.replace(/^0x/,'');const out=[];for(let i=0;i<h.length;i+=64)out.push(h.slice(i,i+64));return out}
+function wordBig(w){return BigInt('0x'+(w||'0'))}
+function formatEth(wei){const s=wei.toString().padStart(19,'0');const whole=s.slice(0,-18)||'0';let frac=s.slice(-18).replace(/0+$/,'');return frac?whole+'.'+frac:whole}
+function parseEthToWei(v){const t=String(v||'0').trim();if(!/^\d+(\.\d+)?$/.test(t))throw new Error('Batas harga tidak valid');const [w,f='']=t.split('.');return BigInt(w)*1000000000000000000n+BigInt((f+'000000000000000000').slice(0,18)||'0')}
+function selectedChain(){return CHAINS[Number($('chain').value)]}
+function saveInputs(){localStorage.setItem('henMintInputs',JSON.stringify({chain:$('chain').value,nft:$('nft').value,fee:$('fee').value,qty:$('qty').value,cap:$('cap').value}))}
+function loadInputs(){try{const d=JSON.parse(localStorage.getItem('henMintInputs')||'{}');if(d.chain)$('chain').value=d.chain;if(d.nft)$('nft').value=d.nft;if(d.fee)$('fee').value=d.fee;if(d.qty)$('qty').value=d.qty;if(d.cap!==undefined)$('cap').value=d.cap}catch(e){}}
+async function rpcCall(method,params){
+  if(window.ethereum){return await window.ethereum.request({method,params})}
+  const res=await fetch(selectedChain().rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+  const body=await res.json();if(body.error)throw new Error(body.error.message||JSON.stringify(body.error));return body.result;
+}
+async function ensureChain(){
+  if(!window.ethereum)return;
+  const target=selectedChain();
+  const current=await window.ethereum.request({method:'eth_chainId'});
+  if(current.toLowerCase()!==target.hex){
+    await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:target.hex}]});
+  }
+}
+async function connect(){
+  if(!window.ethereum){$('walletStatus').innerHTML='<b class="bad">Wallet browser tidak ditemukan.</b><br>Buka halaman ini dari browser bawaan MetaMask/OKX Wallet, atau install extension wallet di browser kamu.';return}
+  try{
+    const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+    account=accounts[0];await ensureChain();
+    const cid=await window.ethereum.request({method:'eth_chainId'});
+    $('walletStatus').innerHTML='<b class="ok">Wallet terhubung:</b> '+short(account)+'<br>Chain wallet: '+parseInt(cid,16)+' · Target: '+selectedChain().name;
+    updateMintButton();
+  }catch(e){$('walletStatus').innerHTML='<b class="bad">Connect gagal:</b> '+(e.message||e)}
+}
+async function fetchFee(){
+  const nft=$('nft').value.trim();
+  if(!isAddress(nft)){$('previewStatus').innerHTML='<b class="bad">Kontrak NFT belum valid.</b>';return}
+  try{
+    await ensureChain();
+    const data=SEL_FEE_RECIPIENTS+padAddress(nft);
+    const raw=await rpcCall('eth_call',[{to:SEADROP,data},'latest']);
+    const w=words(raw);const len=Number(wordBig(w[1]||'0'));
+    if(!len)throw new Error('Tidak ada fee recipient yang terbaca. Isi manual dari data drop resmi.');
+    const fee='0x'+w[2].slice(24);
+    $('fee').value=fee;saveInputs();
+    $('previewStatus').innerHTML='<b class="ok">Fee recipient ditemukan:</b> '+fee;
+  }catch(e){$('previewStatus').innerHTML='<b class="bad">Gagal ambil fee recipient:</b> '+(e.message||e)}
+}
+async function doPreview(){
+  const nft=$('nft').value.trim(), fee=$('fee').value.trim(), qty=Number($('qty').value);
+  preview=null;updateMintButton();saveInputs();
+  if(!isAddress(nft)){$('previewStatus').innerHTML='<b class="bad">Kontrak NFT belum valid.</b>';return null}
+  if(!isAddress(fee)){$('previewStatus').innerHTML='<b class="bad">Fee recipient belum valid.</b> Klik tombol ambil fee recipient atau isi manual.';return null}
+  if(!Number.isInteger(qty)||qty<1||qty>100){$('previewStatus').innerHTML='<b class="bad">Quantity harus 1 sampai 100.</b>';return null}
+  let cap;try{cap=parseEthToWei($('cap').value)}catch(e){$('previewStatus').innerHTML='<b class="bad">'+e.message+'</b>';return null}
+  try{
+    $('previewStatus').textContent='Membaca drop dari SeaDrop…';
+    await ensureChain();
+    const data=SEL_GET_PUBLIC_DROP+padAddress(nft);
+    const raw=await rpcCall('eth_call',[{to:SEADROP,data},'latest']);
+    const w=words(raw);if(w.length<6)throw new Error('Respons SeaDrop tidak lengkap');
+    const price=wordBig(w[0]), start=Number(wordBig(w[1])), end=Number(wordBig(w[2])), maxWallet=Number(wordBig(w[3])), feeBps=Number(wordBig(w[4])), restrict=wordBig(w[5])!==0n;
+    const total=price*BigInt(qty), now=Math.floor(Date.now()/1000), open=start<=now&&now<=end;
+    preview={nft,fee,qty,price,total,cap,start,end,maxWallet,feeBps,restrict,open,chainId:Number($('chain').value)};
+    const over=total>cap;
+    $('previewStatus').innerHTML=
+      '<b class="'+(open?'ok':'bad')+'">'+(open?'Public drop sedang buka':'Public drop belum buka / sudah tutup')+'</b>'+
+      '<div class="kv">'+
+      '<div>Harga per NFT</div><div>'+formatEth(price)+' ETH</div>'+
+      '<div>Quantity</div><div>'+qty+'</div>'+
+      '<div>Total harga</div><div>'+formatEth(total)+' ETH</div>'+
+      '<div>Batas kamu</div><div>'+formatEth(cap)+' ETH</div>'+
+      '<div>Status cap</div><div class="'+(over?'bad':'ok')+'">'+(over?'LEWAT BATAS':'AMAN')+'</div>'+
+      '<div>Mulai</div><div>'+new Date(start*1000).toLocaleString('id-ID')+'</div>'+
+      '<div>Selesai</div><div>'+new Date(end*1000).toLocaleString('id-ID')+'</div>'+
+      '<div>Maks per wallet</div><div>'+maxWallet+'</div>'+
+      '<div>Fee</div><div>'+(feeBps/100)+'%</div>'+
+      '</div>';
+    updateMintButton();return preview;
+  }catch(e){$('previewStatus').innerHTML='<b class="bad">Preview gagal:</b> '+(e.message||e);return null}
+}
+function updateMintButton(){
+  const ok=!!(account&&preview&&preview.open&&preview.total<=preview.cap&&preview.chainId===Number($('chain').value));
+  $('mintBtn').disabled=!ok;
+  $('mintBtn').textContent=ok?('Mint '+preview.qty+' NFT · '+formatEth(preview.total)+' ETH'):'Mint Sekarang';
+}
+async function doMint(){
+  if(!account){await connect();if(!account)return}
+  const fresh=await doPreview();
+  if(!fresh)return;
+  if(!fresh.open){$('txStatus').innerHTML='<b class="bad">Drop belum buka atau sudah tutup.</b>';return}
+  if(fresh.total>fresh.cap){$('txStatus').innerHTML='<b class="bad">Total harga melewati batas kamu. Mint dibatalkan.</b>';return}
+  const ok=confirm('Mint '+fresh.qty+' NFT?\n\nKontrak: '+fresh.nft+'\nTotal harga: '+formatEth(fresh.total)+' ETH\nGas dibayar terpisah.\n\nLanjut ke konfirmasi wallet?');
+  if(!ok)return;
+  try{
+    await ensureChain();
+    const data=SEL_MINT_PUBLIC+padAddress(fresh.nft)+padAddress(fresh.fee)+padAddress(account)+padUint(fresh.qty);
+    const tx={from:account,to:SEADROP,value:'0x'+fresh.total.toString(16),data};
+    // Simulasi dulu; kalau revert, jangan kirim.
+    await rpcCall('eth_call',[tx,'latest']);
+    $('txStatus').textContent='Simulasi lolos. Menunggu konfirmasi wallet…';
+    const hash=await window.ethereum.request({method:'eth_sendTransaction',params:[tx]});
+    const link=selectedChain().explorer+hash;
+    $('txStatus').innerHTML='<b class="gold">Transaksi terkirim.</b><br><a href="'+link+'" target="_blank" rel="noopener">'+hash+'</a><br>Menunggu receipt…';
+    for(let i=0;i<60;i++){
+      await new Promise(r=>setTimeout(r,3000));
+      const receipt=await rpcCall('eth_getTransactionReceipt',[hash]);
+      if(receipt){
+        const success=receipt.status==='0x1';
+        $('txStatus').innerHTML='<b class="'+(success?'ok':'bad')+'">'+(success?'Mint berhasil.':'Transaksi revert / gagal.')+'</b><br><a href="'+link+'" target="_blank" rel="noopener">'+hash+'</a>';
+        return;
+      }
+    }
+    $('txStatus').innerHTML='<b class="gold">Transaksi masih pending.</b><br><a href="'+link+'" target="_blank" rel="noopener">'+hash+'</a>';
+  }catch(e){$('txStatus').innerHTML='<b class="bad">Mint gagal / dibatalkan:</b> '+(e.message||e)}
+}
+$('connectBtn').addEventListener('click',connect);
+$('feeBtn').addEventListener('click',fetchFee);
+$('previewBtn').addEventListener('click',doPreview);
+$('mintBtn').addEventListener('click',doMint);
+['chain','nft','fee','qty','cap'].forEach(id=>$(id).addEventListener('input',()=>{preview=null;saveInputs();updateMintButton()}));
+loadInputs();
+if(window.ethereum){
+  window.ethereum.request({method:'eth_accounts'}).then(async accounts=>{
+    if(accounts&&accounts[0]){account=accounts[0];$('walletStatus').innerHTML='<b class="ok">Wallet terhubung:</b> '+short(account);updateMintButton()}
+  }).catch(()=>{});
+  if(window.ethereum.on){window.ethereum.on('accountsChanged',a=>{account=a[0]||null;$('walletStatus').textContent=account?('Wallet terhubung: '+short(account)):'Wallet terputus.';updateMintButton()})}
+}
+</script>
+</body>
+</html>
