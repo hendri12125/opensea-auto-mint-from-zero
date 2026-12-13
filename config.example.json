@@ -1,0 +1,12 @@
+{
+  "chain_id": 1,
+  "seadrop": "0x00005EA00Ac477B1030CE78506496e8C2a9F5B87",
+  "nft_contract": "0x0000000000000000000000000000000000000000",
+  "fee_recipient": "0x0000000000000000000000000000000000000000",
+  "quantity": 1,
+  "max_total_wei": 0,
+  "max_gas_price_gwei": 50,
+  "start_at": null,
+  "poll_seconds": 5,
+  "stop_on_error": true
+}
