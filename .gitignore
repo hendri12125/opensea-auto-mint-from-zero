@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+config.json
+wallets.txt
+*.key
+*.pem
+logs/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
