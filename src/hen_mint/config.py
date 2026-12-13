@@ -9,7 +9,7 @@ from pathlib import Path
 from eth_utils import is_address, to_checksum_address
 
 ZERO = "0x0000000000000000000000000000000000000000"
-DEFAULT_SEADROP = "0x00005EA00Ac477B1030CE78506496e8C2a9F5B87"
+DEFAULT_SEADROP = "0x00005EA00Ac477B1030CE78506496e8C2dE24bf5"
 
 
 class ConfigError(ValueError):
