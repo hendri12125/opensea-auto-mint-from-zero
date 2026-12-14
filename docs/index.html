@@ -81,6 +81,13 @@ section,.card,.panel{margin-left:0!important;margin-right:0!important}
 #logBtn{position:fixed;right:16px;bottom:16px;z-index:9999;width:54px;height:54px;border-radius:50%!important;font-size:22px;background:linear-gradient(135deg,#ffe45c,#f5c518)!important;color:#111!important;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 #mintHistory{margin-top:12px}
 
+
+#mintHistory{display:none;position:fixed;inset:auto 10px 76px 10px;z-index:9998;max-height:55vh;overflow:auto;background:rgba(8,14,11,.94)!important;backdrop-filter:blur(20px)}
+#logBtn{display:none!important}
+.armRow{display:flex;gap:10px;align-items:center;margin:12px 0}
+.armRow #simpleArmBtn{flex:1}
+.armRow button{height:52px}
+
 </style>
 </head>
 <body><div class="wrap">
@@ -1298,6 +1305,20 @@ mintAllEligibleCards=async function(skip){
     localStorage.setItem('henMintHistory',JSON.stringify(rows.slice(0,50)));renderHistory();
   }
 };
+
+
+// ARM row: Log + Riwayat popup, persist menu fix
+(function(){
+  const arm=$('simpleArmBtn');const row=document.createElement('div');row.className='armRow';
+  arm.parentNode.insertBefore(row,arm);row.appendChild(arm);
+  const lb=document.createElement('button');lb.textContent='≡ Log';lb.onclick=()=>{const e=$('mintLog');e.style.display=e.style.display==='block'?'none':'block';$('mintHistory').style.display='none'};
+  const hb=document.createElement('button');hb.textContent='◷ Riwayat';hb.onclick=()=>{const e=$('mintHistory');e.style.display=e.style.display==='block'?'none':'block';$('mintLog').style.display='none'};
+  row.appendChild(lb);row.appendChild(hb);
+  const _sv=showView2;
+  showView2=function(name){localStorage.setItem('henLastView2',name);return _sv(name)};
+  const last=localStorage.getItem('henLastView2');
+  if(last)setTimeout(()=>_sv(last),100);
+})();
 
 </script>
 </body>
