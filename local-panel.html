@@ -950,6 +950,16 @@ async function armCountdownMint(){
 }
 function cancelCountdownMint(){clearInterval(countdownTimer);countdownTimer=null;countdownTarget=null;$('countdownBox').textContent='Jadwal mint otomatis dibatalkan.'}
 
+
+// Bersihkan error HTML OpenSea
+const _openSeaFetch=openSeaFetch;
+openSeaFetch=async function(path,apiKey,opts){
+  try{return await _openSeaFetch(path,apiKey,opts)}
+  catch(e){let m=String(e.message||e).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,350);
+    if(/400/.test(m)&&path.includes('/mint'))m='Stage mint belum aktif / wallet belum eligible untuk mint sekarang (OpenSea 400). Countdown tetap jalan.';
+    throw new Error(m)}
+};
+
 </script>
 </body>
 </html>
