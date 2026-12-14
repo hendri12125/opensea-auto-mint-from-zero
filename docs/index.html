@@ -58,6 +58,17 @@ button:hover{transform:translateY(-1px)}
 .drawer{background:rgba(10,16,13,.72)!important;backdrop-filter:blur(22px) saturate(150%);border-right:1px solid rgba(255,255,255,.16)}
 @media(max-width:640px){main,.wrap,.container{width:100vw!important;padding:10px!important}section,.card,.panel{border-radius:20px!important;padding:15px!important}}
 
+
+/* Animated countdown + loading */
+#simpleCountdown{font-size:15px;text-align:center}
+#simpleCountdown b{font-size:34px;letter-spacing:2px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#fff,#ffe45c,#7CFC9A,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:countGlow 2.4s linear infinite,countPulse 1s ease-in-out infinite;display:inline-block}
+@keyframes countGlow{to{background-position:220% 0}}
+@keyframes countPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.spin{width:22px!important;height:22px!important;border-width:3px!important;border-color:rgba(255,255,255,.18)!important;border-top-color:#ffe45c!important;border-right-color:#7CFC9A!important;box-shadow:0 0 18px rgba(245,197,24,.55);animation:spin .65s linear infinite!important}
+#simpleLoading{text-align:center;font-weight:800;letter-spacing:.3px}
+#simpleLoading:after{content:'';animation:loadingDots 1.2s steps(4) infinite}
+@keyframes loadingDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
 </style>
 </head>
 <body><div class="wrap">
