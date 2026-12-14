@@ -877,6 +877,45 @@ unlockAccountCards=async function(){
 $('unlockPass').addEventListener('input',e=>{$('acctPass').value=e.target.value});
 $('acctPass').addEventListener('input',e=>{$('unlockPass').value=e.target.value});
 
+
+// ===== SIWE fallback: tanda tangan card -> wallet JWT =====
+function personalSign(message,pk){
+  const bytes=new TextEncoder().encode(message);
+  const prefix=new TextEncoder().encode('\x19Ethereum Signed Message:\n'+bytes.length);
+  const sig=signHash(keccak256(concatBytes([prefix,bytes])),pk);
+  return '0x'+sig.r.toString(16).padStart(64,'0')+sig.s.toString(16).padStart(64,'0')+(27+sig.yParity).toString(16).padStart(2,'0');
+}
+async function siweJwt(card){
+  const proxy='https://hen-opensea-proxy.hendriguys45.workers.dev';
+  const nres=await fetch(proxy+'/api/v2/auth/siwe/nonce',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:'{}'});
+  const nbody=await nres.json();const nonce=nbody.nonce;if(!nonce)throw new Error('SIWE nonce gagal: '+JSON.stringify(nbody).slice(0,300));
+  const issuedAt=new Date().toISOString();
+  const statement='Click to sign in and accept the Platform Terms of Service (https://opensea.io/tos) and Privacy Policy (https://opensea.io/privacy).';
+  const message={domain:'opensea.io',address:card.address,statement,uri:'https://opensea.io',version:'1',chainId:'1',nonce,issuedAt,accountType:'Ethereum'};
+  const text='opensea.io wants you to sign in with your Ethereum account:\n'+card.address+'\n\n'+statement+'\n\nURI: https://opensea.io\nVersion: 1\nChain ID: 1\nNonce: '+nonce+'\nIssued At: '+issuedAt;
+  const signature=personalSign(text,card.privateKey);
+  const res=await fetch(proxy+'/siwe-jwt',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({message,signature,chainArch:'EVM'})});
+  const body=await res.json();
+  if(!res.ok||!body.jwt)throw new Error('SIWE JWT gagal '+res.status+': '+JSON.stringify(body).slice(0,500));
+  return body.jwt;
+}
+const _checkOpenSeaEligibility=checkOpenSeaEligibility;
+checkOpenSeaEligibility=async function(card){
+  const slug=$('slug').value.trim();if(!slug)throw new Error('Slug belum diisi');
+  if(!card.apiKey)throw new Error('API Key card belum diisi');
+  let jwt;
+  if(card.pat){try{jwt=await exchangePat(card.pat)}catch(e){jwt=await siweJwt(card)}}
+  else jwt=await siweJwt(card);
+  const proxy='https://hen-opensea-proxy.hendriguys45.workers.dev';
+  const res=await fetch(proxy+'/api/v2/drops/'+encodeURIComponent(slug)+'/eligibility',{headers:{'accept':'application/json','x-api-key':card.apiKey,'authorization':'Bearer '+jwt}});
+  const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
+  if(!res.ok)throw new Error('Eligibility API '+res.status+': '+JSON.stringify(body).slice(0,500));
+  const stages=body.stages||body.eligibility||[];
+  const eligible=Array.isArray(stages)&&stages.some(s=>s.eligible===true||s.is_eligible===true||(s.mints_remaining!==null&&s.mints_remaining!==undefined&&Number(s.mints_remaining)>0));
+  if(!eligible)throw new Error('WL tidak eligible untuk wallet ini: '+JSON.stringify(stages).slice(0,400));
+  return body;
+};
+
 </script>
 </body>
 </html>
