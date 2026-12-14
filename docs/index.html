@@ -858,6 +858,18 @@ unlockAccountCards=async function(){
 };
 (async()=>{try{const raw=await storedAccountsRaw();if(raw&&!accountCards.length)$('acctStatus').innerHTML='<b class="ok">Card tersimpan di browser ini.</b> Isi password enkripsi lalu klik Unlock Account.'}catch(e){}})();
 
+
+// Unlock selalu minta password bila kolom kosong
+const _unlockPrompt=unlockAccountCards;
+unlockAccountCards=async function(){
+  if(!$('acctPass').value){
+    const pw=prompt('Masukkan password enkripsi Account:');
+    if(!pw)return;
+    $('acctPass').value=pw;
+  }
+  return _unlockPrompt();
+};
+
 </script>
 </body>
 </html>
