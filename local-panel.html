@@ -28,9 +28,9 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 .localwarn{background:#2a1600;border:1px solid #8a5a00;color:#ffd58a;border-radius:16px;padding:14px;margin:18px 0;line-height:1.55}
 
 .menuBtn{position:fixed;top:16px;right:16px;z-index:60;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#111;color:var(--text);font-size:26px;line-height:1;cursor:pointer}
-.drawer{position:fixed;top:0;right:0;z-index:59;width:min(320px,86vw);height:100dvh;background:#0d0d0d;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s ease;padding:82px 20px 24px;box-sizing:border-box;box-shadow:-20px 0 50px rgba(0,0,0,.45)}
+.drawer{display:block!important;position:fixed;top:0;right:0;z-index:59;width:min(320px,86vw);height:100dvh;background:#0d0d0d;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s ease;padding:82px 20px 24px;box-sizing:border-box;box-shadow:-20px 0 50px rgba(0,0,0,.45)}
 .drawer.open{transform:translateX(0)}
-.drawer a{display:block;padding:14px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;text-decoration:none;background:#141414;font-weight:700}
+.drawer a{display:block!important;width:100%;box-sizing:border-box;padding:14px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;text-decoration:none;background:#141414;font-weight:700}
 .drawer a:hover{border-color:var(--gold)}
 .scrim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.open{opacity:1;pointer-events:auto}
