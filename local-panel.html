@@ -195,6 +195,22 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 
 <h2 style="margin-top:28px">Auto System</h2>
 <p class="sub">Sistem otomatis yang berkembang: pantau eligibility, lalu mint otomatis kalau eligible, harga di bawah cap, saldo cukup, dan simulasi lolos. Untuk WL, proof resmi harus kamu tempel; tugas follow/like palsu tidak diautomasi.</p>
+
+<div id="targetPanel">
+<label for="targetNft">Target CA / Kontrak NFT</label>
+<input id="targetNft" placeholder="0x..." autocomplete="off" spellcheck="false">
+<label for="targetSlug">Target Slug Koleksi OpenSea</label>
+<input id="targetSlug" placeholder="nama-koleksi" autocomplete="off" spellcheck="false">
+<label for="targetFee">Fee recipient</label>
+<input id="targetFee" placeholder="0x..." autocomplete="off" spellcheck="false">
+<div class="actions" style="margin-top:10px"><button class="btn ghost" type="button" onclick="syncTargetToMint();fetchFee().then(syncMintToTarget)">Ambil Fee Recipient dari CA</button></div>
+<div class="row">
+<div><label for="targetQty">Quantity per card</label><input id="targetQty" type="number" min="1" max="100" step="1" value="1"></div>
+<div><label for="targetCap">Cap total per card</label><input id="targetCap" type="number" min="0" step="0.000001" value="0"></div>
+</div>
+<div class="hint">Target ini nyambung ke menu Mint. Isi CA + fee untuk public/WL, isi slug + API card untuk phase OpenSea API.</div>
+</div>
+
 <label for="autoMode">Mode otomatis</label>
 <select id="autoMode"><option value="public">Public stage</option><option value="allowlist">Allowlist / WL proof</option><option value="opensea">OpenSea API (eligibility + build tx)</option><option value="autoall" selected>Auto Semua Phase (API → Public → WL)</option></select>
 <label for="allowData">Data allowlist JSON (khusus mode WL)</label>
@@ -765,6 +781,16 @@ function renderAccountCards(){
   $('acctStatus').innerHTML=accountCards.length?('<b class="ok">Account unlocked:</b> '+accountCards.length+' card, '+accountCards.filter(accountActive).length+' aktif untuk auto mint.'):'Account terkunci / kosong.';
 }
 renderAccountCards();
+
+
+// ===== Target CA/koleksi di Auto System =====
+function syncTargetToMint(){$('nft').value=$('targetNft').value.trim();$('slug').value=$('targetSlug').value.trim();$('fee').value=$('targetFee').value.trim();$('qty').value=$('targetQty').value;$('cap').value=$('targetCap').value;saveInputs()}
+function syncMintToTarget(){$('targetNft').value=$('nft').value;$('targetSlug').value=$('slug').value;$('targetFee').value=$('fee').value;$('targetQty').value=$('qty').value;$('targetCap').value=$('cap').value}
+['targetNft','targetSlug','targetFee','targetQty','targetCap'].forEach(id=>$(id).addEventListener('input',syncTargetToMint));
+['nft','slug','fee','qty','cap'].forEach(id=>$(id).addEventListener('input',syncMintToTarget));
+syncMintToTarget();
+const _mintAll=mintAllEligibleCards;mintAllEligibleCards=async function(){syncTargetToMint();return _mintAll()};
+const _check2=checkEligibility;checkEligibility=async function(m){syncTargetToMint();return _check2(m)};
 
 </script>
 </body>
