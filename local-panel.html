@@ -223,7 +223,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <input id="pollSec" type="number" min="3" max="300" value="10">
 <div class="switchrow"><input id="autoArm" type="checkbox"><span><b>Arm auto mint</b> — kalau eligible, langsung mint dari vault yang unlocked</span></div>
 <div class="actions">
-<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
+<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><button class="btn" type="button" onclick="armCountdownMint()">Pasang Mint Otomatis</button><button class="btn ghost" type="button" onclick="cancelCountdownMint()">Batalkan Jadwal</button><div id="countdownBox" class="status">Countdown belum dipasang.</div><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
 <button class="btn ghost" id="stopAutoBtn" type="button">Stop Auto</button>
 </div>
 <div class="status" id="autoStatus" style="margin-top:14px">Auto system belum jalan.</div>
@@ -741,10 +741,10 @@ async function tryBuildAnyPhase(card){
   }
   throw new Error(errors.join(' | '));
 }
-async function mintAllEligibleCards(){
+async function mintAllEligibleCards(skipConfirm){
   const active=accountCards.filter(accountActive);
   if(!active.length){$('autoStatus').innerHTML='<b class="bad">Unlock Account dulu.</b> Tidak ada card aktif.';showView2('accounts');return}
-  if(!confirm('Cek '+active.length+' card aktif. Yang eligible langsung mint, yang tidak eligible di-skip. Cap total per card '+$('cap').value+', quantity '+$('qty').value+'. Lanjut?'))return;
+  if(!skipConfirm&&!confirm('Cek '+active.length+' card aktif. Yang eligible langsung mint, yang tidak eligible di-skip. Cap total per card '+$('cap').value+', quantity '+$('qty').value+'. Lanjut?'))return;
   showView2('auto');
   const results=[];
   for(const card of active){
@@ -793,7 +793,7 @@ function syncMintToTarget(){$('targetNft').value=$('nft').value;$('targetSlug').
 ['targetNft','targetSlug','targetFee','targetQty','targetCap'].forEach(id=>$(id).addEventListener('input',syncTargetToMint));
 ['nft','slug','fee','qty','cap'].forEach(id=>$(id).addEventListener('input',syncMintToTarget));
 syncMintToTarget();
-const _mintAll=mintAllEligibleCards;mintAllEligibleCards=async function(){syncTargetToMint();return _mintAll()};
+const _mintAll=mintAllEligibleCards;mintAllEligibleCards=async function(skipConfirm){syncTargetToMint();return _mintAll(skipConfirm)};
 const _check2=checkEligibility;checkEligibility=async function(m){syncTargetToMint();return _check2(m)};
 
 
@@ -915,6 +915,40 @@ checkOpenSeaEligibility=async function(card){
   if(!eligible)throw new Error('WL tidak eligible untuk wallet ini: '+JSON.stringify(stages).slice(0,400));
   return body;
 };
+
+
+// ===== Countdown mint otomatis =====
+let countdownTimer=null,countdownTarget=null;
+function fmtCountdown(ms){if(ms<0)ms=0;const s=Math.floor(ms/1000),d=Math.floor(s/86400),hh=String(Math.floor(s%86400/3600)).padStart(2,'0'),mm=String(Math.floor(s%3600/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');return (d?d+' hari ':'')+hh+':'+mm+':'+ss}
+async function findMintStart(){
+  syncTargetToMint();
+  const slugRaw=$('slug').value.trim(),slug=slugRaw.replace(/^https?:\/\/(www\.)?opensea\.io\/(collection|drops)\//,'').split(/[/?#]/)[0];
+  const card=accountCards.find(accountActive);
+  let starts=[];
+  if(slug&&card&&card.apiKey){
+    try{const drop=await openSeaFetch('/drops/'+encodeURIComponent(slug),card.apiKey);const stages=drop.stages||drop.drop_stages||[];
+      for(const s of stages){const t=s.start_time||s.startTime||s.start_date||s.startDate;if(t)starts.push(new Date(t).getTime())}}catch(e){}
+  }
+  try{const drop=await previewDrop(true);if(drop&&drop.startTime)starts.push(Number(drop.startTime)*1000)}catch(e){}
+  starts=starts.filter(t=>t&&t>Date.now()-60000).sort((a,b)=>a-b);
+  return starts.length?starts[0]:null;
+}
+async function armCountdownMint(){
+  if(!accountCards.some(accountActive)){$('countdownBox').innerHTML='<b class="bad">Unlock Account dulu.</b>';return}
+  $('countdownBox').textContent='Mencari waktu mulai mint...';
+  const start=await findMintStart();
+  if(!start){$('countdownBox').innerHTML='<b class="bad">Waktu mulai tidak ketemu.</b> Isi slug/CA target, atau mint sudah mulai — pakai Mint Semua Card Eligible.';return}
+  countdownTarget=start;clearInterval(countdownTimer);
+  const tick=async()=>{
+    const left=countdownTarget-Date.now();
+    if(left>0){$('countdownBox').innerHTML='<b>Mint otomatis terpasang.</b><br>Mulai: '+new Date(countdownTarget).toLocaleString('id-ID')+'<br>Countdown: <b>'+fmtCountdown(left)+'</b><br><span class="muted">Tab ini jangan ditutup.</span>';return}
+    clearInterval(countdownTimer);countdownTimer=null;
+    $('countdownBox').innerHTML='<b class="ok">Waktu mint mulai. Menjalankan mint otomatis...</b>';
+    await mintAllEligibleCards(true);
+  };
+  countdownTimer=setInterval(tick,1000);tick();
+}
+function cancelCountdownMint(){clearInterval(countdownTimer);countdownTimer=null;countdownTarget=null;$('countdownBox').textContent='Jadwal mint otomatis dibatalkan.'}
 
 </script>
 </body>
