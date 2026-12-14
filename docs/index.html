@@ -1126,6 +1126,19 @@ $('chain').addEventListener('change',()=>{_simpleChain.value=$('chain').value});
 (()=>{const panel=document.getElementById('simpleCa')?.closest('.panel');const auto=document.querySelector('h2')&&[...document.querySelectorAll('h2')].find(e=>e.textContent.trim()==='Auto System');
 if(panel&&auto&&auto.parentNode)auto.parentNode.insertBefore(panel,auto.nextSibling);})();
 
+
+// Progress Mode Simpel tidak hilang saat refresh
+(()=>{
+  const ca=$('simpleCa'),st=$('simpleStatus');
+  const saved=JSON.parse(localStorage.getItem('henSimpleProgress')||'{}');
+  if(saved.ca)ca.value=saved.ca;
+  if(saved.chain){$('simpleChain').value=saved.chain;$('chain').value=saved.chain}
+  if(saved.status)st.innerHTML=saved.status;
+  const save=()=>localStorage.setItem('henSimpleProgress',JSON.stringify({ca:ca.value,chain:$('simpleChain').value,status:st.innerHTML}));
+  ca.addEventListener('input',save);$('simpleChain').addEventListener('change',save);
+  new MutationObserver(save).observe(st,{childList:true,subtree:true,characterData:true});
+})();
+
 </script>
 </body>
 </html>
