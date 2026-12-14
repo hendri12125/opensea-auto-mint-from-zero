@@ -1121,6 +1121,11 @@ _simpleChain.value=$('chain').value;
 _simpleChain.addEventListener('change',()=>{$('chain').value=_simpleChain.value;saveInputs();refreshRpcInput()});
 $('chain').addEventListener('change',()=>{_simpleChain.value=$('chain').value});
 
+
+// Mode Simpel paling atas Auto System
+(()=>{const panel=document.getElementById('simpleCa')?.closest('.panel');const auto=document.querySelector('h2')&&[...document.querySelectorAll('h2')].find(e=>e.textContent.trim()==='Auto System');
+if(panel&&auto&&auto.parentNode)auto.parentNode.insertBefore(panel,auto.nextSibling);})();
+
 </script>
 </body>
 </html>
