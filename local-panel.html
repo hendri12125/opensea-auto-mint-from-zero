@@ -1202,7 +1202,7 @@ async function loadRealPhases(slug){
       const st=start?new Date(start).getTime():0,en=end?new Date(end).getTime():0;
       const state=st&&now<st?'BELUM MULAI':(en&&now>en?'SELESAI':'AKTIF');
       const price=s.price??s.mint_price??s.price_eth??'';
-      return (i+1)+'. '+(s.stage_type||s.type||s.name||'stage')+' — <b>'+state+'</b>'+(start?'<br>'+new Date(start).toLocaleString('id-ID')+' → '+(end?new Date(end).toLocaleString('id-ID'):''):'')+(price!==''?'<br>Harga: '+price:'');
+      return (i+1)+'. '+(s.name||s.title||s.label||s.stage_name||s.stage_type||s.type||'stage')+' — <b>'+state+'</b>'+(start?'<br>'+new Date(start).toLocaleString('id-ID')+' → '+(end?new Date(end).toLocaleString('id-ID'):''):'')+(price!==''?'<br>Harga: '+price:'');
     }).join('<hr>'):'Tidak ada stage terbaca');
     const starts=stages.map(s=>new Date(s.start_time||s.startTime||s.start_date||0).getTime()).filter(t=>t>Date.now()).sort((a,b)=>a-b);
     if(starts.length)startSimpleCountdown(starts[0]);
@@ -1333,7 +1333,7 @@ loadRealPhases=async function(slug){
     const stages=data.stages||data.eligibility||data.data||[];
     $('simplePhase').innerHTML+='<hr><b>Hasil eligibility OpenSea ('+(card.label||'card')+'):</b><br>'+(Array.isArray(stages)&&stages.length?stages.map((s,i)=>{
       const elig=s.eligible??s.is_eligible??s.can_mint??((s.mints_remaining??s.mintsRemaining??0)>0);
-      return (i+1)+'. '+(s.stage_type||s.type||s.name||'stage')+' — <b>'+(elig?'ELIGIBLE':'TIDAK ELIGIBLE')+'</b>'+((s.mints_remaining??s.mintsRemaining)!=null?' | sisa mint: '+(s.mints_remaining??s.mintsRemaining):'');
+      return (i+1)+'. '+(s.name||s.title||s.label||s.stage_name||s.stage_type||s.type||'stage')+' — <b>'+(elig?'ELIGIBLE':'TIDAK ELIGIBLE')+'</b>'+((s.mints_remaining??s.mintsRemaining)!=null?' | sisa mint: '+(s.mints_remaining??s.mintsRemaining):'');
     }).join('<br>'):'Tidak ada data eligibility terbaca');
   }catch(e){$('simplePhase').innerHTML+='<hr><b class="bad">Eligibility OpenSea gagal:</b> '+(e.message||e)}
 };
