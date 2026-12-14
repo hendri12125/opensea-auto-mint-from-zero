@@ -585,7 +585,7 @@ function apiAccountForWallet(wallet){
   return apiAccounts.find(a=>a.wallet&&a.wallet.toLowerCase()===wallet.address.toLowerCase())||apiAccounts[0];
 }
 async function openSeaFetch(path,apiKey,options={}){
-  const res=await fetch('https://api.opensea.io/api/v2'+path,{...options,headers:{'accept':'application/json','content-type':'application/json','x-api-key':apiKey,...(options.headers||{})}});
+  const res=await fetch('https://hen-opensea-proxy.hendriguys45.workers.dev/api/v2'+path,{...options,headers:{'accept':'application/json','content-type':'application/json','x-api-key':apiKey,...(options.headers||{})}});
   const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
   if(!res.ok)throw new Error('OpenSea API '+res.status+': '+JSON.stringify(body).slice(0,500));
   return body;
@@ -797,7 +797,7 @@ const _check2=checkEligibility;checkEligibility=async function(m){syncTargetToMi
 
 // ===== OpenSea scoped PAT -> wallet JWT -> eligibility =====
 async function exchangePat(pat){
-  const res=await fetch('https://api.opensea.io/api/v2/auth/tokens/exchange',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({subjectToken:pat,subjectTokenType:'ACCESS_TOKEN'})});
+  const res=await fetch('https://hen-opensea-proxy.hendriguys45.workers.dev/api/v2/auth/tokens/exchange',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({subjectToken:pat,subjectTokenType:'ACCESS_TOKEN'})});
   const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
   if(!res.ok)throw new Error('Exchange PAT '+res.status+': '+JSON.stringify(body).slice(0,400));
   const jwt=body.accessToken||body.access_token||body.token||body.jwt;
@@ -809,7 +809,7 @@ async function checkOpenSeaEligibility(card){
   if(!card.apiKey)throw new Error('API Key card belum diisi');
   if(!card.pat)throw new Error('Scoped PAT card belum diisi (perlu read:eligibility)');
   const jwt=await exchangePat(card.pat);
-  const res=await fetch('https://api.opensea.io/api/v2/drops/'+encodeURIComponent(slug)+'/eligibility',{headers:{'accept':'application/json','x-api-key':card.apiKey,'authorization':'Bearer '+jwt}});
+  const res=await fetch('https://hen-opensea-proxy.hendriguys45.workers.dev/api/v2/drops/'+encodeURIComponent(slug)+'/eligibility',{headers:{'accept':'application/json','x-api-key':card.apiKey,'authorization':'Bearer '+jwt}});
   const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
   if(!res.ok)throw new Error('Eligibility API '+res.status+': '+JSON.stringify(body).slice(0,500));
   const stages=body.stages||body.eligibility||[];
@@ -841,6 +841,7 @@ tryBuildAnyPhase=async function(card){
   return _tryBuildAnyPhase(card);
 };
 
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
 </body>
 </html>
