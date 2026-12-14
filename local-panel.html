@@ -221,7 +221,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <input id="pollSec" type="number" min="3" max="300" value="10">
 <div class="switchrow"><input id="autoArm" type="checkbox"><span><b>Arm auto mint</b> — kalau eligible, langsung mint dari vault yang unlocked</span></div>
 <div class="actions">
-<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button>
+<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
 <button class="btn ghost" id="stopAutoBtn" type="button">Stop Auto</button>
 </div>
 <div class="status" id="autoStatus" style="margin-top:14px">Auto system belum jalan.</div>
