@@ -1210,6 +1210,14 @@ mintAllEligibleCards=async function(skipConfirm){
   }
 };
 
+
+window.mintLogLines=[];
+window.logMint=function(msg){const line=new Date().toLocaleTimeString('id-ID')+' — '+msg;mintLogLines.push(line);if(mintLogLines.length>30)mintLogLines.shift();$('mintLog').innerHTML='<b>Log progres mint</b><br>'+mintLogLines.join('<br>');localStorage.setItem('henMintLog',JSON.stringify(mintLogLines))};
+try{mintLogLines=JSON.parse(localStorage.getItem('henMintLog')||'[]');if(mintLogLines.length)$('mintLog').innerHTML='<b>Log progres mint</b><br>'+mintLogLines.join('<br>')}catch(e){}
+const _armLog=simpleArm;simpleArm=async function(){logMint('ARM dimulai: cek chain, CA, phase, eligibility');await _armLog();logMint('ARM selesai: '+($('simpleStatus').textContent||'').slice(0,180))};
+document.getElementById('simpleArmBtn').onclick=async()=>{try{await simpleArm()}catch(e){logMint('ARM gagal: '+(e.message||e))}};
+const _mintLogWrap=mintAllEligibleCards;mintAllEligibleCards=async function(skip){logMint('Mint dimulai: build transaksi, simulasi, tanda tangan, broadcast');await _mintLogWrap(skip);logMint('Hasil mint: '+($('autoStatus').textContent||'').slice(0,250))};
+
 </script>
 </body>
 </html>
