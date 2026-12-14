@@ -1320,6 +1320,24 @@ mintAllEligibleCards=async function(skip){
   if(last)setTimeout(()=>_sv(last),100);
 })();
 
+
+// Eligibility per phase sesuai OpenSea
+const _loadPhasesElig=loadRealPhases;
+loadRealPhases=async function(slug){
+  await _loadPhasesElig(slug);
+  const card=accountCards.find(accountActive);if(!card||!card.apiKey)return;
+  try{
+    const jwt=await siweJwt(card);
+    const r=await fetch('https://hen-opensea-proxy.hendriguys45.workers.dev/api/v2/drops/'+encodeURIComponent(slug)+'/eligibility',{headers:{'accept':'application/json','x-api-key':card.apiKey,'authorization':'Bearer '+jwt}});
+    const data=await r.json().catch(()=>({}));
+    const stages=data.stages||data.eligibility||data.data||[];
+    $('simplePhase').innerHTML+='<hr><b>Hasil eligibility OpenSea ('+(card.label||'card')+'):</b><br>'+(Array.isArray(stages)&&stages.length?stages.map((s,i)=>{
+      const elig=s.eligible??s.is_eligible??s.can_mint??((s.mints_remaining??s.mintsRemaining??0)>0);
+      return (i+1)+'. '+(s.stage_type||s.type||s.name||'stage')+' — <b>'+(elig?'ELIGIBLE':'TIDAK ELIGIBLE')+'</b>'+((s.mints_remaining??s.mintsRemaining)!=null?' | sisa mint: '+(s.mints_remaining??s.mintsRemaining):'');
+    }).join('<br>'):'Tidak ada data eligibility terbaca');
+  }catch(e){$('simplePhase').innerHTML+='<hr><b class="bad">Eligibility OpenSea gagal:</b> '+(e.message||e)}
+};
+
 </script>
 </body>
 </html>
