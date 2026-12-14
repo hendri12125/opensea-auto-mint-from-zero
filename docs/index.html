@@ -37,7 +37,7 @@ pre{margin:0;padding:22px;overflow:auto;line-height:1.65;color:#e8e2d5;backgroun
 <p class="lead">Connect wallet, masukkan kontrak NFT SeaDrop, preview harga langsung dari kontrak, kunci batas harga, lalu mint dari wallet kamu sendiri. Website ini tidak pernah meminta private key.</p>
 </header>
 
-<button class="menuBtn" id="menuBtn" type="button" aria-label="Menu">☰</button><div class="scrim" id="scrim"></div><nav class="drawer" id="drawer"><a href="#mint">Mint</a><a href="#rpc">RPC Manager</a><a href="#wl">Mint WL</a><a href="https://github.com/hendri12125/opensea-auto-mint-from-zero">GitHub Repo</a></nav>
+<button class="menuBtn" id="menuBtn" type="button" aria-label="Menu">☰</button><div class="scrim" id="scrim"></div><nav class="drawer" id="drawer"><a href="#mint" data-view="mint">Mint</a><a href="#wl" data-view="wl">Mint WL</a><a href="#rpc" data-view="rpc">RPC Manager</a><a href="https://github.com/hendri12125/opensea-auto-mint-from-zero">GitHub Repo</a></nav>
 <main class="layout" id="mint">
 <section class="panel">
 <h2>Panel Mint</h2>
@@ -340,6 +340,22 @@ function toggleMenu(open){drawer.classList.toggle('open',open);scrim.classList.t
 document.getElementById('menuBtn').addEventListener('click',()=>toggleMenu(!drawer.classList.contains('open')));
 scrim.addEventListener('click',()=>toggleMenu(false));
 drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggleMenu(false)));
+
+
+// Pisahkan menu menjadi view sendiri-sendiri
+function panelOf(id){const el=document.getElementById(id);return el?el.closest('.panel,section'):null}
+function showView(name){
+  const map={mint:['mint'],accounts:['vault','api'],rpc:['rpc'],auto:['auto'],wl:['wl']};
+  const all=['mint','vault','api','rpc','auto','wl'].map(panelOf).filter(Boolean);
+  // panel mint utama adalah grid pertama
+  const grid=document.querySelector('.grid');if(grid&&!all.includes(grid))all.push(grid);
+  all.forEach(p=>p.style.display='none');
+  if(name==='mint'&&grid)grid.style.display='';
+  (map[name]||[]).forEach(id=>{const p=panelOf(id);if(p)p.style.display=''});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+drawer.querySelectorAll('a[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showView(a.dataset.view);toggleMenu(false)}));
+showView('mint');
 
 </script>
 </body>
