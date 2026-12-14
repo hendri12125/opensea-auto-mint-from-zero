@@ -34,7 +34,18 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 .drawer a:hover,.drawer button:hover{border-color:var(--gold)}
 .scrim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.open{opacity:1;pointer-events:auto}
-.legacyPanel{display:none!important}.acctActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acctActions button{flex:1 1 120px}.drawer button,.drawer a{color:var(--text)!important;background:#181818!important;font:inherit;font-weight:800;text-align:left;cursor:pointer}</style>
+.legacyPanel{display:none!important}.acctActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acctActions button{flex:1 1 120px}.drawer button,.drawer a{color:var(--text)!important;background:#181818!important;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+#accountCards{grid-template-columns:1fr!important}
+.walletitem{padding:14px 16px!important}
+.acctHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.acctHead h3{margin:0!important}
+.acctWallet{font-size:13px;color:var(--muted);word-break:break-all;margin-top:6px}
+.acctDetails{display:none;margin-top:12px}
+.acctDetails.open{display:block}
+.acctGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acctGrid .meta{background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:10px}
+@media(max-width:560px){.acctGrid{grid-template-columns:1fr}.acctActions button{flex:1 1 42%}}
+</style>
 </head>
 <body><div class="wrap">
 <nav><div class="brand">HEN <span>AUTO MINT</span></div><a class="btn ghost" href="https://github.com/hendri12125/opensea-auto-mint-from-zero">Lihat Repo</a></nav>
@@ -745,6 +756,15 @@ checkEligibility=async function(mintIfArmed){
   }
   $('autoStatus').innerHTML=results.join('<br>');
 };
+
+
+// ===== Card lebar + hide/unhide detail =====
+function toggleCardDetails(i,btn){const el=$('acctDetails'+i);const open=el.classList.toggle('open');btn.textContent=open?'Hide Detail':'Show Detail'}
+function renderAccountCards(){
+  $('accountCards').innerHTML=accountCards.map((a,i)=>'<div class="walletitem"><div class="acctHead"><div><span class="badge">ACCOUNT</span><h3>'+a.label+'</h3></div><button class="btn ghost" type="button" onclick="toggleCardDetails('+i+',this)">Show Detail</button></div><div class="acctWallet"><b>Wallet:</b> '+a.address+'<br><b>Status:</b> '+(accountActive(a)?'Aktif':'Nonaktif')+' · <b>API:</b> '+(a.apiKey?('••••'+a.apiKey.slice(-4)):'belum diisi')+' <span id="acctExtra'+i+'"></span></div><div class="acctDetails" id="acctDetails'+i+'"><div class="acctGrid"><div class="meta"><b>Private key</b><br>••••'+a.privateKey.slice(-4)+'</div><div class="meta"><b>API OpenSea</b><br>'+(a.apiKey?('••••'+a.apiKey.slice(-4)):'belum diisi')+'</div></div><div class="acctActions"><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].address,this)">Copy Wallet</button><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].privateKey,this)">Copy PK</button><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].apiKey,this)">Copy API</button><button class="btn ghost" type="button" onclick="editAccountApi('+i+')">Edit API</button><button class="btn ghost" type="button" onclick="checkAccountBalance('+i+')">Cek Saldo</button><button class="btn ghost" type="button" onclick="toggleAccountActive('+i+')">'+(accountActive(a)?'Nonaktifkan':'Aktifkan')+'</button><button class="btn ghost" type="button" onclick="deleteAccountCard('+i+')">Hapus</button></div></div></div>').join('');
+  $('acctStatus').innerHTML=accountCards.length?('<b class="ok">Account unlocked:</b> '+accountCards.length+' card, '+accountCards.filter(accountActive).length+' aktif untuk auto mint.'):'Account terkunci / kosong.';
+}
+renderAccountCards();
 
 </script>
 </body>
