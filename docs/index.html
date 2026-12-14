@@ -230,7 +230,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <option value="4663">Robinhood Chain</option><option value="56">BNB Chain</option></select>
 <label for="simpleCa">Add CA</label><input id="simpleCa" placeholder="0x...">
 <div class="actions"><button class="btn" id="simpleArmBtn" type="button">ARM</button></div>
-<div id="simpleCountdown" class="status">Countdown: -</div><div id="simplePhase" class="status">Phase OpenSea: belum dicek</div><div id="simpleStatus" class="status">Isi CA, klik ARM. Sistem cek eligibility, kalau eligible tunggu mint lalu mint otomatis.</div></div>
+<div id="simpleLoading" class="status" style="display:none"><span class="spin"></span>Loading... mengecek phase + eligibility</div><div id="simpleCountdown" class="status">Countdown: -</div><div id="simplePhase" class="status">Phase OpenSea: belum dicek</div><div id="simpleStatus" class="status">Isi CA, klik ARM. Sistem cek eligibility, kalau eligible tunggu mint lalu mint otomatis.</div></div>
 <div id="countdownBox" class="status">Countdown belum dipasang.</div><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
 <button class="btn ghost" id="stopAutoBtn" type="button">Stop Auto</button>
 </div>
@@ -1185,6 +1185,14 @@ simpleArm=async function(){
     $('simpleStatus').innerHTML='<span class="spin"></span>Phase mint sudah aktif dan eligible. Mint sekarang...';
     await mintAllEligibleCards(true);
   }
+};
+document.getElementById('simpleArmBtn').onclick=async()=>{try{await simpleArm()}catch(e){$('simpleStatus').innerHTML='<b class="bad">ARM gagal:</b> '+(e.message||e)}};
+
+
+const _armLoading=simpleArm;
+simpleArm=async function(){
+  $('simpleLoading').style.display='block';
+  try{await _armLoading()}finally{$('simpleLoading').style.display='none'}
 };
 document.getElementById('simpleArmBtn').onclick=async()=>{try{await simpleArm()}catch(e){$('simpleStatus').innerHTML='<b class="bad">ARM gagal:</b> '+(e.message||e)}};
 
