@@ -224,6 +224,10 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <div class="switchrow"><input id="autoArm" type="checkbox"><span><b>Arm auto mint</b> — kalau eligible, langsung mint dari vault yang unlocked</span></div>
 <div class="actions">
 <button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><label for="manualStart">Jadwal mint manual (kalau waktu otomatis tidak ketemu)</label><input id="manualStart" type="datetime-local"><button class="btn" type="button" onclick="armCountdownMint()">Pasang Mint Otomatis</button><button class="btn ghost" type="button" onclick="cancelCountdownMint()">Batalkan Jadwal</button><button class="btn" id="cloudMintBtn" type="button">Pasang di Cloudflare (HP boleh mati)</button><button class="btn ghost" id="cloudCheckBtn" type="button">Cek Hasil Cloud</button><div class="panel" style="margin:14px 0"><h3>Mode Simpel</h3>
+<label for="simpleChain">Pilih Chain</label><select id="simpleChain">
+<option value="1">Ethereum</option><option value="8453">Base</option><option value="137">Polygon</option>
+<option value="42161">Arbitrum One</option><option value="10">Optimism</option>
+<option value="4663">Robinhood Chain</option><option value="56">BNB Chain</option></select>
 <label for="simpleCa">Add CA</label><input id="simpleCa" placeholder="0x...">
 <div class="actions"><button class="btn" id="simpleArmBtn" type="button">ARM</button></div>
 <div id="simpleStatus" class="status">Isi CA, klik ARM. Sistem cek eligibility, kalau eligible tunggu mint lalu mint otomatis.</div></div>
@@ -1110,6 +1114,12 @@ async function simpleArm(){
   }
 }
 document.getElementById('simpleArmBtn').addEventListener('click',async()=>{try{await simpleArm()}catch(e){$('simpleStatus').innerHTML='<b class="bad">ARM gagal:</b> '+(e.message||e)}});
+
+
+const _simpleChain=$('simpleChain');
+_simpleChain.value=$('chain').value;
+_simpleChain.addEventListener('change',()=>{$('chain').value=_simpleChain.value;saveInputs();refreshRpcInput()});
+$('chain').addEventListener('change',()=>{_simpleChain.value=$('chain').value});
 
 </script>
 </body>
