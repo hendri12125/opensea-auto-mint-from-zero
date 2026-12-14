@@ -1050,6 +1050,22 @@ findMintStart=async function(){
   return _findMintStart();
 };
 
+
+cloudToken=async function(force){
+  let t=force?'':(localStorage.getItem('henCloudToken')||'');
+  if(!t){t=prompt('Masukkan token admin Cloudflare mint:')||'';t=t.trim();if(t)localStorage.setItem('henCloudToken',t)}
+  return t;
+};
+const _armCloud=armCloudMint;
+armCloudMint=async function(){
+  await _armCloud();
+  if(/unauthorized/i.test($('countdownBox').textContent)){
+    localStorage.removeItem('henCloudToken');
+    const t=await cloudToken(true);
+    if(t)await _armCloud();
+  }
+};
+
 </script>
 </body>
 </html>
