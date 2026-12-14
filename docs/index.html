@@ -1395,6 +1395,10 @@ loadRealPhases=async function(slug){
   };
 })();
 
+
+// Pindahkan panel kirim/isi ulang ke bawah Mode Simpel
+(function(){const p=document.getElementById('sendCa');if(p){const panel=p.closest('section');$('simpleStatus').closest('section').after(panel)}})();
+
 </script>
 </body>
 </html>
