@@ -223,7 +223,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <input id="pollSec" type="number" min="3" max="300" value="10">
 <div class="switchrow"><input id="autoArm" type="checkbox"><span><b>Arm auto mint</b> — kalau eligible, langsung mint dari vault yang unlocked</span></div>
 <div class="actions">
-<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><button class="btn" type="button" onclick="armCountdownMint()">Pasang Mint Otomatis</button><button class="btn ghost" type="button" onclick="cancelCountdownMint()">Batalkan Jadwal</button><div id="countdownBox" class="status">Countdown belum dipasang.</div><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
+<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><button class="btn" type="button" onclick="armCountdownMint()">Pasang Mint Otomatis</button><button class="btn ghost" type="button" onclick="cancelCountdownMint()">Batalkan Jadwal</button><button class="btn" type="button" onclick="armCloudMint()">Pasang di Cloudflare (HP boleh mati)</button><button class="btn ghost" type="button" onclick="checkCloudJobs()">Cek Hasil Cloud</button><div id="countdownBox" class="status">Countdown belum dipasang.</div><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
 <button class="btn ghost" id="stopAutoBtn" type="button">Stop Auto</button>
 </div>
 <div class="status" id="autoStatus" style="margin-top:14px">Auto system belum jalan.</div>
@@ -959,6 +959,37 @@ openSeaFetch=async function(path,apiKey,opts){
     if(/400/.test(m)&&path.includes('/mint'))m='Stage mint belum aktif / wallet belum eligible untuk mint sekarang (OpenSea 400). Countdown tetap jalan.';
     throw new Error(m)}
 };
+
+
+// ===== Cloudflare scheduled mint =====
+async function cloudToken(){
+  let t=localStorage.getItem('henCloudToken')||'';
+  if(!t){t=prompt('Masukkan token admin Cloudflare mint:')||'';if(t)localStorage.setItem('henCloudToken',t)}
+  return t;
+}
+async function armCloudMint(){
+  syncTargetToMint();
+  const active=accountCards.filter(accountActive);
+  if(!active.length){$('countdownBox').innerHTML='<b class="bad">Unlock Account dulu.</b>';return}
+  if(!confirm('Pasang mint di Cloudflare? Card aktif burner akan disimpan di server Cloudflare sampai jadwal jalan, lalu private key dihapus dari job. HP/tab boleh ditutup.'))return;
+  $('countdownBox').textContent='Mencari waktu mulai dan memasang job cloud...';
+  const start=await findMintStart()||Date.now();
+  const slug=$('slug').value.trim().replace(/^https?:\/\/(www\.)?opensea\.io\/(collection|drops)\//,'').split(/[/?#]/)[0];
+  const job={startAt:start,chainId:Number($('chain').value),rpc:customRpc(),nft:$('nft').value.trim(),slug,fee:$('fee').value.trim(),qty:Number($('qty').value),cap:$('cap').value,
+    cards:active.map(c=>({label:c.label,privateKey:c.privateKey,apiKey:c.apiKey||''}))};
+  const token=await cloudToken();if(!token)return;
+  const res=await fetch('https://hen-cloud-mint.hendriguys45.workers.dev/jobs',{method:'POST',headers:{'content-type':'application/json','x-admin-token':token},body:JSON.stringify(job)});
+  const body=await res.json();
+  if(!res.ok){$('countdownBox').innerHTML='<b class="bad">Gagal pasang cloud:</b> '+JSON.stringify(body).slice(0,300);return}
+  $('countdownBox').innerHTML='<b class="ok">Mint cloud terpasang.</b><br>Mulai: '+new Date(start).toLocaleString('id-ID')+'<br>Job: '+body.id+'<br>HP/tab boleh ditutup. Cek hasil lewat tombol Cek Hasil Cloud.';
+}
+async function checkCloudJobs(){
+  const token=await cloudToken();if(!token)return;
+  const res=await fetch('https://hen-cloud-mint.hendriguys45.workers.dev/jobs',{headers:{'x-admin-token':token}});
+  const body=await res.json();
+  if(!res.ok){$('countdownBox').innerHTML='<b class="bad">Gagal cek cloud:</b> '+JSON.stringify(body).slice(0,300);return}
+  $('countdownBox').innerHTML=body.jobs.length?body.jobs.map(j=>'<b>'+j.status+'</b> '+(j.slug||j.nft||'')+' mulai '+new Date(Number(j.startAt)).toLocaleString('id-ID')+(j.results?'<br>'+j.results.map(r=>r.label+': '+r.status+(r.hash?' '+r.hash:'')+(r.error?' — '+r.error:'')).join('<br>'):'')).join('<hr>'):'Belum ada job cloud.';
+}
 
 </script>
 </body>
