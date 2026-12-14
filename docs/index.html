@@ -995,6 +995,41 @@ async function checkCloudJobs(){
 document.getElementById('cloudMintBtn').addEventListener('click',async()=>{try{await armCloudMint()}catch(e){$('countdownBox').innerHTML='<b class="bad">Cloud gagal:</b> '+(e.message||e)}});
 document.getElementById('cloudCheckBtn').addEventListener('click',async()=>{try{await checkCloudJobs()}catch(e){$('countdownBox').innerHTML='<b class="bad">Cek cloud gagal:</b> '+(e.message||e)}});
 
+
+// ===== Account simpel: add sekali, tetap ada, tanpa unlock ribet =====
+const _persistCardsSimple=persistAccountCards;
+persistAccountCards=async function(){
+  localStorage.setItem('henMintCardsPlain',JSON.stringify(accountCards));
+  try{await idbSet('henMintCardsPlain',JSON.stringify(accountCards))}catch(e){}
+  syncAccountsToEngine();renderAccountCards();
+};
+(async()=>{
+  try{
+    let raw=localStorage.getItem('henMintCardsPlain');
+    if(!raw)raw=await idbGet('henMintCardsPlain');
+    if(raw){accountCards=JSON.parse(raw);syncAccountsToEngine();renderAccountCards();
+      $('acctStatus').innerHTML='<b class="ok">'+accountCards.length+' account tersimpan.</b> Tidak perlu unlock lagi.';}
+  }catch(e){}
+})();
+// ===== Fee recipient langsung RPC, tanpa connect wallet =====
+async function fetchFeeDirect(){
+  syncTargetToMint();
+  const nft=($('targetNft').value||$('nft').value).trim();
+  if(!isAddress(nft)){$('autoStatus').innerHTML='<b class="bad">Isi Target CA dulu.</b>';return}
+  try{
+    const res=await fetch(customRpc(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:SEADROP,data:SEL_FEE_RECIPIENTS+padAddress(nft)},'latest']})});
+    const body=await res.json();
+    if(body.error)throw new Error(body.error.message||JSON.stringify(body.error));
+    const w=words(body.result);const len=Number(wordBig(w[1]||'0'));
+    if(!len)throw new Error('Kontrak ini tidak punya fee recipient di SeaDrop chain terpilih. Cek chain/CA.');
+    const fee='0x'+w[2].slice(24);
+    $('fee').value=fee;$('targetFee').value=fee;saveInputs();
+    $('autoStatus').innerHTML='<b class="ok">Fee recipient ditemukan:</b> '+fee;
+  }catch(e){$('autoStatus').innerHTML='<b class="bad">Gagal ambil fee recipient:</b> '+(e.message||e)}
+}
+fetchFee=fetchFeeDirect;
+document.querySelectorAll('button').forEach(b=>{if(/fee recipient/i.test(b.textContent))b.onclick=fetchFeeDirect});
+
 </script>
 </body>
 </html>
