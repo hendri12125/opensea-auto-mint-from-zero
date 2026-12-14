@@ -185,14 +185,14 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <h2 style="margin-top:28px">Auto System</h2>
 <p class="sub">Sistem otomatis yang berkembang: pantau eligibility, lalu mint otomatis kalau eligible, harga di bawah cap, saldo cukup, dan simulasi lolos. Untuk WL, proof resmi harus kamu tempel; tugas follow/like palsu tidak diautomasi.</p>
 <label for="autoMode">Mode otomatis</label>
-<select id="autoMode"><option value="public">Public stage</option><option value="allowlist">Allowlist / WL proof</option><option value="opensea">OpenSea API (eligibility + build tx)</option></select>
+<select id="autoMode"><option value="public">Public stage</option><option value="allowlist">Allowlist / WL proof</option><option value="opensea">OpenSea API (eligibility + build tx)</option><option value="autoall" selected>Auto Semua Phase (API → Public → WL)</option></select>
 <label for="allowData">Data allowlist JSON (khusus mode WL)</label>
 <textarea id="allowData" placeholder='{"mintPriceWei":"0","maxTotalMintableByWallet":1,"startTime":0,"endTime":0,"dropStageIndex":0,"maxTokenSupplyForStage":0,"feeBps":0,"restrictFeeRecipients":true,"proof":["0x..."]}'></textarea>
 <label for="pollSec">Cek eligibility tiap (detik)</label>
 <input id="pollSec" type="number" min="3" max="300" value="10">
 <div class="switchrow"><input id="autoArm" type="checkbox"><span><b>Arm auto mint</b> — kalau eligible, langsung mint dari vault yang unlocked</span></div>
 <div class="actions">
-<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button>
+<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button>
 <button class="btn ghost" id="stopAutoBtn" type="button">Stop Auto</button>
 </div>
 <div class="status" id="autoStatus" style="margin-top:14px">Auto system belum jalan.</div>
@@ -441,14 +441,14 @@ function encodeAllowList(nft,fee,minter,qty,d){
     padUint(13*32)];
   return SEL_MINT_ALLOWLIST+head.join('')+padUint(proof.length)+proof.map(x=>x.replace(/^0x/,'')).join('');
 }
-async function buildAutoTx(wallet){
+async function buildAutoTx(wallet,modeOverride){const mode=modeOverride||$('autoMode').value;
   const nft=$('nft').value.trim(),fee=$('fee').value.trim(),qty=Number($('qty').value),cap=parseEthToWei($('cap').value);
-  if($('autoMode').value!=='opensea'&&(!isAddress(nft)||!isAddress(fee)))throw new Error('Kontrak NFT / fee recipient belum valid');
+  if(mode!=='opensea'&&(!isAddress(nft)||!isAddress(fee)))throw new Error('Kontrak NFT / fee recipient belum valid');
   let data,total,toAddress=SEADROP;
-  if($('autoMode').value==='opensea'){
+  if(mode==='opensea'){
     const built=await buildOpenSeaMintTx(wallet,qty,cap);
     data=built.data;total=built.total;toAddress=built.to;
-  }else if($('autoMode').value==='allowlist'){
+  }else if(mode==='allowlist'){
     const d=JSON.parse($('allowData').value||'{}');total=BigInt(d.mintPriceWei||0)*BigInt(qty);data=encodeAllowList(nft,fee,wallet.address,qty,d);
   }else{
     const p=await doPreview();if(!p)throw new Error('Preview gagal');if(!p.open)throw new Error('Public stage belum buka / sudah tutup');total=p.total;data=SEL_MINT_PUBLIC+padAddress(nft)+padAddress(fee)+padAddress(wallet.address)+padUint(qty);
@@ -693,6 +693,58 @@ showView2=function(name){
   document.querySelectorAll('body > section, body > footer').forEach(el=>{if(!el.querySelector('#accountsPanel')&&!el.querySelector('#rpc'))el.style.display=name==='mint'?'':'none'});
 };
 showView2('mint');
+
+
+// ===== Mint > cek semua card > elig mint, tidak elig skip =====
+async function tryBuildAnyPhase(card){
+  const wallet={privateKey:card.privateKey,address:card.address};
+  const attempts=[];
+  if($('slug').value.trim()&&card.apiKey)attempts.push('opensea');
+  if(isAddress($('nft').value.trim())&&isAddress($('fee').value.trim()))attempts.push('public');
+  if(($('allowData').value||'').trim())attempts.push('allowlist');
+  if(!attempts.length)throw new Error('Isi slug+API card, atau CA+fee recipient, atau proof WL');
+  const errors=[];
+  for(const mode of attempts){
+    try{const built=await buildAutoTx(wallet,mode);return{wallet,built,mode}}
+    catch(e){errors.push(mode+': '+(e.message||e))}
+  }
+  throw new Error(errors.join(' | '));
+}
+async function mintAllEligibleCards(){
+  const active=accountCards.filter(accountActive);
+  if(!active.length){$('autoStatus').innerHTML='<b class="bad">Unlock Account dulu.</b> Tidak ada card aktif.';showView2('accounts');return}
+  if(!confirm('Cek '+active.length+' card aktif. Yang eligible langsung mint, yang tidak eligible di-skip. Cap total per card '+$('cap').value+', quantity '+$('qty').value+'. Lanjut?'))return;
+  showView2('auto');
+  const results=[];
+  for(const card of active){
+    const key=card.address+'|'+$('chain').value+'|'+($('nft').value.trim()||$('slug').value.trim()).toLowerCase()+'|autoall';
+    if(autoDone.has(key)){results.push('<b>'+card.label+'</b>: sudah mint di sesi ini, skip');$('autoStatus').innerHTML=results.join('<br>');continue}
+    results.push('<b>'+card.label+'</b>: mengecek eligibility semua phase…');$('autoStatus').innerHTML=results.join('<br>');
+    try{
+      const {wallet,built,mode}=await tryBuildAnyPhase(card);
+      const hash=await sendVaultTx(wallet,built);autoDone.add(key);
+      results[results.length-1]='<b>'+card.label+'</b>: <b class="ok">ELIGIBLE ('+mode+') → MINT</b> <a href="'+selectedChain().explorer+hash+'" target="_blank" rel="noopener">'+short(hash)+'</a>';
+    }catch(e){
+      results[results.length-1]='<b>'+card.label+'</b>: tidak eligible, <b>SKIP</b> — '+(e.message||e);
+    }
+    $('autoStatus').innerHTML=results.join('<br>');
+  }
+  results.push('<b>Selesai.</b> Card eligible sudah mint, card tidak eligible di-skip.');
+  $('autoStatus').innerHTML=results.join('<br>');
+}
+// Cek Eligibility juga pakai semua phase bila mode autoall
+const _checkEligibility=checkEligibility;
+checkEligibility=async function(mintIfArmed){
+  if($('autoMode').value!=='autoall')return _checkEligibility(mintIfArmed);
+  const active=accountCards.filter(accountActive);
+  if(!active.length){$('autoStatus').innerHTML='<b class="bad">Unlock Account dulu.</b>';return}
+  const results=[];
+  for(const card of active){
+    try{const {built,mode}=await tryBuildAnyPhase(card);results.push('<b>'+card.label+'</b>: <b class="ok">ELIGIBLE ('+mode+')</b>, total '+formatEth(built.total)+' '+(selectedChain().symbol||'ETH'))}
+    catch(e){results.push('<b>'+card.label+'</b>: tidak eligible, SKIP — '+(e.message||e))}
+  }
+  $('autoStatus').innerHTML=results.join('<br>');
+};
 
 </script>
 </body>
