@@ -126,7 +126,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <div class="actions">
 <button class="btn" type="button" onclick="addAccountCard()">Add Account</button>
 <button class="btn ghost" type="button" onclick="unlockAccountCards()">Unlock Account</button>
-<button class="btn ghost" type="button" onclick="lockAccountCards()">Lock</button>
+<button class="btn ghost" type="button" onclick="lockAccountCards()">Lock</button><button class="btn ghost" type="button" onclick="exportAccountBackup()">Export Backup</button><label class="btn ghost" style="cursor:pointer">Import Backup<input type="file" accept="application/json" style="display:none" onchange="importAccountBackup(event)"></label>
 </div>
 <div class="status" id="acctStatus" style="margin-top:14px">Account terkunci. Isi password lalu Unlock, atau tambah akun baru.</div>
 <div class="walletlist" id="accountCards"></div>
@@ -657,6 +657,42 @@ function showView2(name){
   toggleMenu(false);window.scrollTo({top:0,behavior:'smooth'});
 }
 renderAccountCards();showView2('mint');
+
+
+// ===== Penyempurnaan Account Cards =====
+function accountActive(a){return a.active!==false}
+function syncAccountsToEngine(){
+  const active=accountCards.filter(accountActive);
+  vaultWallets=active.map(a=>({privateKey:a.privateKey,address:a.address}));
+  apiAccounts=active.map(a=>({label:a.label,apiKey:a.apiKey,wallet:a.address}));
+}
+function renderAccountCards(){
+  $('accountCards').innerHTML=accountCards.map((a,i)=>'<div class="walletitem"><span class="badge">ACCOUNT</span><h3>'+a.label+'</h3><div class="meta"><b>Wallet address</b><br>'+a.address+'<br><br><b>Private key</b><br>••••'+a.privateKey.slice(-4)+'<br><br><b>API OpenSea</b><br>'+(a.apiKey?('••••'+a.apiKey.slice(-4)):'belum diisi')+'<br><br><b>Status</b><br>'+(accountActive(a)?'Aktif untuk auto mint':'Nonaktif')+'<br><span id="acctExtra'+i+'"></span></div><div class="acctActions"><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].address,this)">Copy Wallet</button><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].privateKey,this)">Copy PK</button><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].apiKey,this)">Copy API</button><button class="btn ghost" type="button" onclick="editAccountApi('+i+')">Edit API</button><button class="btn ghost" type="button" onclick="checkAccountBalance('+i+')">Cek Saldo</button><button class="btn ghost" type="button" onclick="toggleAccountActive('+i+')">'+(accountActive(a)?'Nonaktifkan':'Aktifkan')+'</button><button class="btn ghost" type="button" onclick="deleteAccountCard('+i+')">Hapus</button></div></div>').join('');
+  $('acctStatus').innerHTML=accountCards.length?('<b class="ok">Account unlocked:</b> '+accountCards.length+' card, '+accountCards.filter(accountActive).length+' aktif untuk auto mint.'):'Account terkunci / kosong.';
+}
+async function editAccountApi(i){const v=prompt('API OpenSea untuk '+accountCards[i].label,accountCards[i].apiKey||'');if(v===null)return;accountCards[i].apiKey=v.trim();await persistAccountCards();renderAccountCards()}
+async function toggleAccountActive(i){accountCards[i].active=!accountActive(accountCards[i]);await persistAccountCards();renderAccountCards()}
+async function checkAccountBalance(i){
+  const el=$('acctExtra'+i);el.innerHTML='Mengecek saldo '+selectedChain().name+'…';
+  try{const bal=await rpcCall('eth_getBalance',[accountCards[i].address,'latest']);el.innerHTML='<b>Saldo '+selectedChain().name+':</b> '+formatEth(BigInt(bal))+' '+selectedChain().symbol}
+  catch(e){el.innerHTML='<b class="bad">Cek saldo gagal:</b> '+(e.message||e)}
+}
+function exportAccountBackup(){
+  const raw=localStorage.getItem('henMintAccountsUnified');if(!raw){alert('Belum ada backup account tersimpan');return}
+  const blob=new Blob([raw],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hen-account-backup-encrypted.json';a.click();URL.revokeObjectURL(a.href);
+}
+async function importAccountBackup(ev){
+  const file=ev.target.files[0];if(!file)return;
+  try{const raw=await file.text();JSON.parse(raw);localStorage.setItem('henMintAccountsUnified',raw);$('acctStatus').innerHTML='<b class="ok">Backup terimport.</b> Isi password lalu Unlock Account.'}
+  catch(e){$('acctStatus').innerHTML='<b class="bad">Import gagal:</b> file backup tidak valid'}
+}
+// sembunyikan section bawah saat bukan menu Mint
+const _showView2=showView2;
+showView2=function(name){
+  _showView2(name);
+  document.querySelectorAll('body > section, body > footer').forEach(el=>{if(!el.querySelector('#accountsPanel')&&!el.querySelector('#rpc'))el.style.display=name==='mint'?'':'none'});
+};
+showView2('mint');
 
 </script>
 </body>
