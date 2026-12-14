@@ -807,13 +807,13 @@ async function exchangePat(pat){
   return jwt;
 }
 async function checkOpenSeaEligibility(card){
-  const slug=$('slug').value.trim();if(!slug)throw new Error('Slug belum diisi');
+  let slug=$('slug').value.trim();slug=slug.replace(/^https?:\/\/(www\.)?opensea\.io\/(collection|drops)\//,'').split(/[/?#]/)[0];if(!slug)throw new Error('Slug belum diisi');
   if(!card.apiKey)throw new Error('API Key card belum diisi');
   if(!card.pat)throw new Error('Scoped PAT card belum diisi (perlu read:eligibility)');
   const jwt=await exchangePat(card.pat);
   const res=await fetch('https://hen-opensea-proxy.hendriguys45.workers.dev/api/v2/drops/'+encodeURIComponent(slug)+'/eligibility',{headers:{'accept':'application/json','x-api-key':card.apiKey,'authorization':'Bearer '+jwt}});
   const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
-  if(!res.ok)throw new Error('Eligibility API '+res.status+': '+JSON.stringify(body).slice(0,500));
+  if(!res.ok)throw new Error('Eligibility API '+res.status+' slug='+slug+': '+text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,400));
   const stages=body.stages||body.eligibility||[];
   const eligible=Array.isArray(stages)&&stages.some(s=>s.eligible===true||s.is_eligible===true||(s.mints_remaining!==null&&s.mints_remaining!==undefined&&Number(s.mints_remaining)>0));
   if(!eligible)throw new Error('WL tidak eligible untuk wallet ini: '+JSON.stringify(stages).slice(0,400));
@@ -901,7 +901,7 @@ async function siweJwt(card){
 }
 const _checkOpenSeaEligibility=checkOpenSeaEligibility;
 checkOpenSeaEligibility=async function(card){
-  const slug=$('slug').value.trim();if(!slug)throw new Error('Slug belum diisi');
+  let slug=$('slug').value.trim();slug=slug.replace(/^https?:\/\/(www\.)?opensea\.io\/(collection|drops)\//,'').split(/[/?#]/)[0];if(!slug)throw new Error('Slug belum diisi');
   if(!card.apiKey)throw new Error('API Key card belum diisi');
   let jwt;
   if(card.pat){try{jwt=await exchangePat(card.pat)}catch(e){jwt=await siweJwt(card)}}
@@ -909,7 +909,7 @@ checkOpenSeaEligibility=async function(card){
   const proxy='https://hen-opensea-proxy.hendriguys45.workers.dev';
   const res=await fetch(proxy+'/api/v2/drops/'+encodeURIComponent(slug)+'/eligibility',{headers:{'accept':'application/json','x-api-key':card.apiKey,'authorization':'Bearer '+jwt}});
   const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
-  if(!res.ok)throw new Error('Eligibility API '+res.status+': '+JSON.stringify(body).slice(0,500));
+  if(!res.ok)throw new Error('Eligibility API '+res.status+' slug='+slug+': '+text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,400));
   const stages=body.stages||body.eligibility||[];
   const eligible=Array.isArray(stages)&&stages.some(s=>s.eligible===true||s.is_eligible===true||(s.mints_remaining!==null&&s.mints_remaining!==undefined&&Number(s.mints_remaining)>0));
   if(!eligible)throw new Error('WL tidak eligible untuk wallet ini: '+JSON.stringify(stages).slice(0,400));
