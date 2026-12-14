@@ -1338,6 +1338,63 @@ loadRealPhases=async function(slug){
   }catch(e){$('simplePhase').innerHTML+='<hr><b class="bad">Eligibility OpenSea gagal:</b> '+(e.message||e)}
 };
 
+
+// Send NFT all cards + distributor fund all cards
+(function(){
+  const panel=document.createElement('section');
+  panel.innerHTML=`<h2>Kirim Hasil Mint & Isi Ulang Card</h2>
+  <label>Target CA NFT</label><input id="sendCa" placeholder="0x...">
+  <label>Kirim semua NFT dari semua card ke address</label><input id="sendTo" placeholder="0x...">
+  <button id="sendAllNftBtn">Send From All Card</button>
+  <hr>
+  <label>Private key distributor fee (burner khusus)</label><input id="distPk" type="password" placeholder="0x...">
+  <label>Isi per card</label><input id="fundAmount" value="0.0001">
+  <button id="fundAllBtn">Isi Semua Card Sekali Klik</button>
+  <div id="toolsStatus" class="status">Siap.</div>`;
+  document.querySelector('main').appendChild(panel);
+  async function buildAndSend(pk,to,value,data){
+    const from=privateKeyToAddress(pk);
+    const nonce=BigInt(await rpcCall('eth_getTransactionCount',[from,'pending']));
+    const gasPrice=BigInt(await rpcCall('eth_gasPrice',[]));
+    let gasLimit=21000n;
+    try{gasLimit=BigInt(await rpcCall('eth_estimateGas',[{from,to,value:'0x'+value.toString(16),data}]))*12n/10n}catch(e){gasLimit=data==='0x'?21000n:120000n}
+    const built={chainId:BigInt(selectedChain().id),nonce,priority:gasPrice/10n||1n,maxFee:gasPrice*2n,gasLimit,to,total:value,data};
+    return sendVaultTx({privateKey:pk,address:from},built);
+  }
+  $('sendAllNftBtn').onclick=async()=>{
+    const ca=$('sendCa').value.trim(),to=$('sendTo').value.trim();
+    if(!isAddress(ca)||!isAddress(to)){$('toolsStatus').textContent='CA/address tidak valid.';return}
+    if(!confirm('Kirim semua NFT '+ca+' dari semua card aktif ke '+to+'?'))return;
+    const out=[];
+    for(const card of accountCards.filter(accountActive)){
+      try{
+        const from=privateKeyToAddress(card.privateKey);
+        const bal=Number(BigInt(await rpcCall('eth_call',[{to:ca,data:'0x70a08231'+padAddress(from)},'latest'])));
+        out.push((card.label||from)+': '+bal+' NFT');
+        for(let i=0;i<bal;i++){
+          const id=BigInt(await rpcCall('eth_call',[{to:ca,data:'0x2f745c59'+padAddress(from)+BigInt(i).toString(16).padStart(64,'0')},'latest']));
+          const data='0x42842e0e'+padAddress(from)+padAddress(to)+id.toString(16).padStart(64,'0');
+          const hash=await buildAndSend(card.privateKey,ca,0n,data);
+          out.push('→ token '+id+' terkirim '+hash);
+        }
+      }catch(e){out.push((card.label||'card')+': gagal '+(e.message||e))}
+      $('toolsStatus').innerHTML=out.join('<br>');
+    }
+  };
+  $('fundAllBtn').onclick=async()=>{
+    const pk=$('distPk').value.trim(),amt=parseFloat($('fundAmount').value);
+    if(!pk||!(amt>0)){$('toolsStatus').textContent='Isi PK distributor dan jumlah.';return}
+    const cards=accountCards.filter(accountActive);
+    if(!confirm('Kirim '+amt+' ke '+cards.length+' card? Total '+(amt*cards.length)+' + gas.'))return;
+    const out=[];const value=BigInt(Math.round(amt*1e18));
+    for(const card of cards){
+      try{const to=privateKeyToAddress(card.privateKey);const hash=await buildAndSend(pk,to,value,'0x');out.push((card.label||to)+': terkirim '+hash)}
+      catch(e){out.push((card.label||'card')+': gagal '+(e.message||e))}
+      $('toolsStatus').innerHTML=out.join('<br>');
+    }
+  };
+})();
+
 </script>
 </body>
 </html>
