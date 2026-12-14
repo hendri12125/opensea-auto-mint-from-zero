@@ -76,6 +76,11 @@ html,body{margin:0!important;padding:0!important;overflow-x:hidden}
 main,.wrap,.container{width:100vw!important;max-width:none!important;padding:6px!important;box-sizing:border-box}
 section,.card,.panel{margin-left:0!important;margin-right:0!important}
 
+
+#mintLog{display:none;position:fixed;inset:auto 10px 76px 10px;z-index:9998;max-height:55vh;overflow:auto;background:rgba(8,14,11,.92)!important;backdrop-filter:blur(20px)}
+#logBtn{position:fixed;right:16px;bottom:16px;z-index:9999;width:54px;height:54px;border-radius:50%!important;font-size:22px;background:linear-gradient(135deg,#ffe45c,#f5c518)!important;color:#111!important;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#mintHistory{margin-top:12px}
+
 </style>
 </head>
 <body><div class="wrap">
@@ -1268,6 +1273,31 @@ simpleArm=async function(){
   $('simplePhase').innerHTML+='<hr><b>Wallet aktif:</b> '+active.length+'<br><b>Eligible:</b> '+eligible+'<br><b>Skip:</b> '+(active.length-eligible);
 };
 document.getElementById('simpleArmBtn').onclick=async()=>{try{await simpleArm()}catch(e){logMint('ARM gagal: '+(e.message||e))}};
+
+
+// Log popup + riwayat mint
+const logBtn=document.createElement('button');logBtn.id='logBtn';logBtn.textContent='≡';logBtn.title='Log progres mint';
+logBtn.onclick=()=>{const el=$('mintLog');el.style.display=el.style.display==='block'?'none':'block'};
+document.body.appendChild(logBtn);
+const hist=document.createElement('div');hist.id='mintHistory';hist.className='status';
+function renderHistory(){
+  const rows=JSON.parse(localStorage.getItem('henMintHistory')||'[]');
+  hist.innerHTML='<b>Riwayat mint</b><br>'+(rows.length?rows.map(r=>r.time+' — Card <b>'+r.card+'</b> berhasil mint <b>'+r.collection+'</b>').join('<br>'):'Belum ada mint berhasil.');
+}
+$('simpleStatus').after(hist);renderHistory();
+const _mintHist=mintAllEligibleCards;
+mintAllEligibleCards=async function(skip){
+  await _mintHist(skip);
+  const txt=$('autoStatus').textContent||'';
+  if(/sudah mint|MINT|mint terkirim/i.test(txt)){
+    const rows=JSON.parse(localStorage.getItem('henMintHistory')||'[]');
+    accountCards.filter(accountActive).forEach(c=>{
+      const item={time:new Date().toLocaleString('id-ID'),card:c.label||'Card',collection:$('slug').value.trim()||$('simpleCa').value.trim()};
+      if(!rows.some(r=>r.card===item.card&&r.collection===item.collection))rows.unshift(item);
+    });
+    localStorage.setItem('henMintHistory',JSON.stringify(rows.slice(0,50)));renderHistory();
+  }
+};
 
 </script>
 </body>
