@@ -223,7 +223,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <input id="pollSec" type="number" min="3" max="300" value="10">
 <div class="switchrow"><input id="autoArm" type="checkbox"><span><b>Arm auto mint</b> — kalau eligible, langsung mint dari vault yang unlocked</span></div>
 <div class="actions">
-<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><button class="btn" type="button" onclick="armCountdownMint()">Pasang Mint Otomatis</button><button class="btn ghost" type="button" onclick="cancelCountdownMint()">Batalkan Jadwal</button><button class="btn" id="cloudMintBtn" type="button">Pasang di Cloudflare (HP boleh mati)</button><button class="btn ghost" id="cloudCheckBtn" type="button">Cek Hasil Cloud</button><div id="countdownBox" class="status">Countdown belum dipasang.</div><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
+<button class="btn" id="checkEligibilityBtn" type="button">Cek Eligibility</button><button class="btn" type="button" onclick="mintAllEligibleCards()">Mint Semua Card Eligible</button><label for="manualStart">Jadwal mint manual (kalau waktu otomatis tidak ketemu)</label><input id="manualStart" type="datetime-local"><button class="btn" type="button" onclick="armCountdownMint()">Pasang Mint Otomatis</button><button class="btn ghost" type="button" onclick="cancelCountdownMint()">Batalkan Jadwal</button><button class="btn" id="cloudMintBtn" type="button">Pasang di Cloudflare (HP boleh mati)</button><button class="btn ghost" id="cloudCheckBtn" type="button">Cek Hasil Cloud</button><div id="countdownBox" class="status">Countdown belum dipasang.</div><button class="btn ghost" type="button" onclick="diagnoseEligibility()">Diagnosa WL</button>
 <button class="btn ghost" id="stopAutoBtn" type="button">Stop Auto</button>
 </div>
 <div class="status" id="autoStatus" style="margin-top:14px">Auto system belum jalan.</div>
@@ -1041,6 +1041,14 @@ const _persistCloud=persistAccountCards;
 persistAccountCards=async function(){await _persistCloud();try{await syncCardsToCloud()}catch(e){}};
 function hideCopyPk(){document.querySelectorAll('button').forEach(b=>{if(/copy pk/i.test(b.textContent))b.remove()})}
 new MutationObserver(hideCopyPk).observe(document.body,{childList:true,subtree:true});hideCopyPk();
+
+
+const _findMintStart=findMintStart;
+findMintStart=async function(){
+  const manual=$('manualStart')&&$('manualStart').value?new Date($('manualStart').value).getTime():null;
+  if(manual&&manual>Date.now())return manual;
+  return _findMintStart();
+};
 
 </script>
 </body>
