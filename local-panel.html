@@ -30,11 +30,11 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 .menuBtn{position:fixed;top:16px;right:16px;z-index:60;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#111;color:var(--text);font-size:26px;line-height:1;cursor:pointer}
 .drawer{display:block!important;position:fixed;top:0;right:0;z-index:59;width:min(320px,86vw);height:100dvh;background:#0d0d0d;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s ease;padding:82px 20px 24px;box-sizing:border-box;box-shadow:-20px 0 50px rgba(0,0,0,.45)}
 .drawer.open{transform:translateX(0)}
-.drawer a{display:block!important;width:100%;box-sizing:border-box;padding:14px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;text-decoration:none;background:#141414;font-weight:700}
-.drawer a:hover{border-color:var(--gold)}
+.drawer a,.drawer button{display:block!important;width:100%;box-sizing:border-box;padding:14px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;text-decoration:none;background:#141414;font-weight:700}
+.drawer a:hover,.drawer button:hover{border-color:var(--gold)}
 .scrim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.open{opacity:1;pointer-events:auto}
-</style>
+.legacyPanel{display:none!important}.acctActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acctActions button{flex:1 1 120px}</style>
 </head>
 <body><div class="wrap">
 <nav><div class="brand">HEN <span>AUTO MINT</span></div><a class="btn ghost" href="https://github.com/hendri12125/opensea-auto-mint-from-zero">Lihat Repo</a></nav>
@@ -44,7 +44,12 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <p class="lead">Connect wallet, masukkan kontrak NFT SeaDrop, preview harga langsung dari kontrak, kunci batas harga, lalu mint dari wallet kamu sendiri. Website ini tidak pernah meminta private key.</p>
 </header>
 
-<button class="menuBtn" id="menuBtn" type="button" aria-label="Menu">☰</button><div class="scrim" id="scrim"></div><nav class="drawer" id="drawer"><a href="#mint" data-view="mint">Mint</a><a href="#accounts" data-view="accounts">Account Cards</a><a href="#rpc" data-view="rpc">RPC Manager</a><a href="#auto" data-view="auto">Auto System</a><a href="https://github.com/hendri12125/opensea-auto-mint-from-zero">GitHub Repo</a></nav>
+<button class="menuBtn" id="menuBtn" type="button" aria-label="Menu">☰</button><div class="scrim" id="scrim"></div><nav class="drawer" id="drawer">
+<button type="button" onclick="showView2('accounts')">Account</button>
+<button type="button" onclick="showView2('mint')">Mint</button>
+<button type="button" onclick="showView2('rpc')">RPC Manager</button>
+<button type="button" onclick="showView2('auto')">Auto System</button>
+<a href="https://github.com/hendri12125/opensea-auto-mint-from-zero">GitHub Repo</a></nav>
 <main class="layout" id="mint">
 <div class="localwarn"><b>Panel lokal, bukan web publik.</b> Simpan file ini di HP/mesin kamu sendiri. Jangan upload versi ini ke GitHub Pages, karena kolom private key/API key membuat situs publik ditandai berbahaya. Gunakan wallet burner saja.</div>
 <section class="panel">
@@ -106,7 +111,28 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 
 
 <section class="layout" style="margin-top:18px">
-<div class="panel">
+
+<div class="panel" id="accountsPanel" style="grid-column:1/-1">
+<h2>Account</h2>
+<p class="sub">Multi account dalam satu card: private key burner + API OpenSea + wallet address. Semua tersimpan <b>terenkripsi</b> di browser ini dengan password kamu.</p>
+<div class="row">
+<div><label for="acctLabel">Nama akun</label><input id="acctLabel" placeholder="Akun 1" autocomplete="off"></div>
+<div><label for="acctPass">Password enkripsi</label><input id="acctPass" type="password" placeholder="Minimal 8 karakter" autocomplete="current-password"></div>
+</div>
+<label for="acctPk">Private key burner</label>
+<input id="acctPk" type="password" placeholder="0x..." autocomplete="off" spellcheck="false">
+<label for="acctApi">API OpenSea akun ini</label>
+<input id="acctApi" type="password" placeholder="API key OpenSea" autocomplete="off">
+<div class="actions">
+<button class="btn" type="button" onclick="addAccountCard()">Add Account</button>
+<button class="btn ghost" type="button" onclick="unlockAccountCards()">Unlock Account</button>
+<button class="btn ghost" type="button" onclick="lockAccountCards()">Lock</button>
+</div>
+<div class="status" id="acctStatus" style="margin-top:14px">Account terkunci. Isi password lalu Unlock, atau tambah akun baru.</div>
+<div class="walletlist" id="accountCards"></div>
+</div>
+
+<div class="panel legacyPanel">
 <h2 id="vault">Vault Private Key</h2>
 <p class="sub">Multi private key burner, disimpan <b>terenkripsi</b> di browser ini dengan password kamu (AES-GCM). Plaintext tidak disimpan dan tidak dikirim ke server. Jangan pakai wallet utama.</p>
 <label for="vaultPass">Password vault</label>
@@ -124,7 +150,7 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 </div>
 
 
-<div class="panel" style="grid-column:1/-1">
+<div class="panel legacyPanel" style="grid-column:1/-1">
 <h2 id="api">OpenSea API Accounts</h2>
 <p class="sub">Satu akun OpenSea = satu API key. Tambahkan banyak akun di sini; API key disimpan <b>terenkripsi</b> di browser ini memakai password vault yang sama, tidak dikirim ke server kami. Untuk web publik, jangan bagikan API key kamu ke orang lain.</p>
 <div class="row">
@@ -588,6 +614,49 @@ function showView(name){
 }
 drawer.querySelectorAll('a[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showView(a.dataset.view);toggleMenu(false)}));
 showView('mint');
+
+
+// ===== Unified Account Cards =====
+let accountCards=[];
+function syncAccountsToEngine(){
+  vaultWallets=accountCards.map(a=>({privateKey:a.privateKey,address:a.address}));
+  apiAccounts=accountCards.map(a=>({label:a.label,apiKey:a.apiKey,wallet:a.address}));
+  if(typeof renderWallets==='function')renderWallets();
+  if(typeof renderApiAccounts==='function')renderApiAccounts();
+}
+function renderAccountCards(){
+  $('accountCards').innerHTML=accountCards.map((a,i)=>'<div class="walletitem"><span class="badge">ACCOUNT</span><h3>'+a.label+'</h3><div class="meta"><b>Wallet address</b><br>'+a.address+'<br><br><b>Private key</b><br>••••'+a.privateKey.slice(-4)+'<br><br><b>API OpenSea</b><br>'+(a.apiKey?('••••'+a.apiKey.slice(-4)):'belum diisi')+'</div><div class="acctActions"><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].address,this)">Copy Wallet</button><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].privateKey,this)">Copy PK</button><button class="btn ghost" type="button" onclick="copyText(accountCards['+i+'].apiKey,this)">Copy API</button><button class="btn ghost" type="button" onclick="deleteAccountCard('+i+')">Hapus</button></div></div>').join('');
+  $('acctStatus').innerHTML=accountCards.length?('<b class="ok">Account unlocked:</b> '+accountCards.length+' card siap untuk auto mint.'):'Account terkunci / kosong.';
+}
+async function copyText(text,btn){if(!text){btn.textContent='Kosong';return}try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}catch(e){prompt('Copy manual:',text)}setTimeout(()=>btn.textContent=btn.textContent.replace('Copied','Copy'),1200)}
+async function persistAccountCards(){const pass=$('acctPass').value;if(pass.length<8)throw new Error('Password minimal 8 karakter');$('vaultPass').value=pass;localStorage.setItem('henMintAccountsUnified',JSON.stringify(await encryptJson(pass,accountCards)));syncAccountsToEngine()}
+async function addAccountCard(){
+  try{
+    const pass=$('acctPass').value;if(pass.length<8)throw new Error('Password minimal 8 karakter');
+    if(!accountCards.length&&localStorage.getItem('henMintAccountsUnified')){try{accountCards=await decryptJson(pass,localStorage.getItem('henMintAccountsUnified'))}catch(e){}}
+    const pk=normalizePk($('acctPk').value),address=privateKeyToAddress(pk),label=$('acctLabel').value.trim()||('Akun '+(accountCards.length+1)),apiKey=$('acctApi').value.trim();
+    accountCards=accountCards.filter(a=>a.address.toLowerCase()!==address.toLowerCase());
+    accountCards.push({label,privateKey:pk,apiKey,address});
+    await persistAccountCards();$('acctPk').value='';$('acctApi').value='';renderAccountCards();
+  }catch(e){$('acctStatus').innerHTML='<b class="bad">Add Account gagal:</b> '+(e.message||e)}
+}
+async function unlockAccountCards(){
+  try{const pass=$('acctPass').value,raw=localStorage.getItem('henMintAccountsUnified');if(!raw)throw new Error('Belum ada account tersimpan');accountCards=await decryptJson(pass,raw);$('vaultPass').value=pass;syncAccountsToEngine();renderAccountCards()}
+  catch(e){$('acctStatus').innerHTML='<b class="bad">Unlock gagal:</b> '+(e.message||e)}
+}
+function lockAccountCards(){accountCards=[];vaultWallets=[];apiAccounts=[];renderAccountCards()}
+async function deleteAccountCard(i){if(!confirm('Hapus account card ini?'))return;accountCards.splice(i,1);await persistAccountCards();renderAccountCards()}
+// ===== View switching yang benar =====
+function showView2(name){
+  const main=document.querySelector('main.layout'),hero=document.querySelector('.hero'),grid=document.querySelector('.grid');
+  const accounts=$('accountsPanel'),rpcPanel=$('rpc').closest('.panel');
+  [main,hero,grid,accounts,rpcPanel].forEach(el=>{if(el)el.style.display='none'});
+  if(name==='accounts'&&accounts)accounts.style.display='';
+  else if((name==='rpc'||name==='auto')&&rpcPanel)rpcPanel.style.display='';
+  else{if(main)main.style.display='';if(hero)hero.style.display='';if(grid)grid.style.display=''}
+  toggleMenu(false);window.scrollTo({top:0,behavior:'smooth'});
+}
+renderAccountCards();showView2('mint');
 
 </script>
 </body>
