@@ -19,6 +19,14 @@ label{display:block;font-size:13px;font-weight:800;letter-spacing:.04em;text-tra
 pre{margin:0;padding:22px;overflow:auto;line-height:1.65;color:#e8e2d5;background:#0d0d0d;border:1px solid var(--line);border-radius:22px}code .g{color:var(--green)}code .y{color:var(--gold)}code .m{color:#8b857c}
 .warn{border:1px solid rgba(240,185,11,.45);background:rgba(240,185,11,.08);border-radius:20px;padding:20px;line-height:1.6;color:#f3e5bd}footer{border-top:1px solid var(--line);padding-top:24px;margin-top:38px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(max-width:900px){.layout,.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.hero{padding-top:42px}}
+
+.menuBtn{position:fixed;top:16px;right:16px;z-index:60;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#111;color:var(--text);font-size:26px;line-height:1;cursor:pointer}
+.drawer{position:fixed;top:0;right:0;z-index:59;width:min(320px,86vw);height:100dvh;background:#0d0d0d;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s ease;padding:82px 20px 24px;box-sizing:border-box;box-shadow:-20px 0 50px rgba(0,0,0,.45)}
+.drawer.open{transform:translateX(0)}
+.drawer a{display:block;padding:14px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;text-decoration:none;background:#141414;font-weight:700}
+.drawer a:hover{border-color:var(--gold)}
+.scrim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
 </style>
 </head>
 <body><div class="wrap">
@@ -29,6 +37,7 @@ pre{margin:0;padding:22px;overflow:auto;line-height:1.65;color:#e8e2d5;backgroun
 <p class="lead">Connect wallet, masukkan kontrak NFT SeaDrop, preview harga langsung dari kontrak, kunci batas harga, lalu mint dari wallet kamu sendiri. Website ini tidak pernah meminta private key.</p>
 </header>
 
+<button class="menuBtn" id="menuBtn" type="button" aria-label="Menu">☰</button><div class="scrim" id="scrim"></div><nav class="drawer" id="drawer"><a href="#mint">Mint</a><a href="#rpc">RPC Manager</a><a href="#wl">Mint WL</a><a href="https://github.com/hendri12125/opensea-auto-mint-from-zero">GitHub Repo</a></nav>
 <main class="layout" id="mint">
 <section class="panel">
 <h2>Panel Mint</h2>
@@ -86,7 +95,7 @@ pre{margin:0;padding:22px;overflow:auto;line-height:1.65;color:#e8e2d5;backgroun
 
 
 <section class="panel" style="margin-top:18px">
-<h2>RPC Manager</h2>
+<h2 id="rpc">RPC Manager</h2>
 <p class="sub">Add, change, dan save RPC per chain di browser ini. RPC dipakai untuk preview dan cek eligibility public stage.</p>
 <label for="rpcInput">RPC URL chain terpilih</label>
 <input id="rpcInput" placeholder="https://..." autocomplete="off" spellcheck="false">
@@ -121,7 +130,7 @@ hen-mint mint --config config.json <span class="g">--execute --i-understand-real
 
 
 <section class="panel" style="margin-top:18px">
-<h2>Mint WL / Allowlist</h2>
+<h2 id="wl">Mint WL / Allowlist</h2>
 <p class="sub">Untuk stage WL/GTD/FCFS SeaDrop. Tetap connect wallet saja, tanpa private key dan tanpa API key. Kamu perlu mint params + Merkle proof resmi dari OpenSea/project untuk wallet yang eligible.</p>
 <label for="wlJson">Allowlist JSON resmi</label>
 <textarea id="wlJson" rows="7" placeholder='{"mintPriceWei":"0","maxTotalMintableByWallet":1,"startTime":0,"endTime":0,"dropStageIndex":0,"maxTokenSupplyForStage":0,"feeBps":0,"restrictFeeRecipients":true,"proof":["0x..."]}' style="width:100%;box-sizing:border-box;background:#0a0a0a;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:13px;font:inherit"></textarea>
@@ -324,6 +333,13 @@ async function mintWl(){
 }
 $('previewWlBtn').addEventListener('click',previewWl);
 $('mintWlBtn').addEventListener('click',mintWl);
+
+
+const drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
+function toggleMenu(open){drawer.classList.toggle('open',open);scrim.classList.toggle('open',open)}
+document.getElementById('menuBtn').addEventListener('click',()=>toggleMenu(!drawer.classList.contains('open')));
+scrim.addEventListener('click',()=>toggleMenu(false));
+drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggleMenu(false)));
 
 </script>
 </body>
