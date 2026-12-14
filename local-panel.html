@@ -132,8 +132,10 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 </div>
 <label for="acctPk">Private key burner</label>
 <input id="acctPk" type="password" placeholder="0x..." autocomplete="off" spellcheck="false">
-<label for="acctApi">API OpenSea akun ini</label>
-<input id="acctApi" type="password" placeholder="API key OpenSea" autocomplete="off">
+<label for="acctApi">API Key OpenSea akun ini</label>
+<input id="acctApi" type="password" placeholder="API key OpenSea (X-API-KEY)" autocomplete="off">
+<label for="acctPat">Scoped PAT akun ini (read:eligibility)</label>
+<input id="acctPat" type="password" placeholder="Scoped PAT dari Settings → Developer" autocomplete="off">
 <div class="actions">
 <button class="btn" type="button" onclick="addAccountCard()">Add Account</button>
 <button class="btn ghost" type="button" onclick="unlockAccountCards()">Unlock Account</button>
@@ -791,6 +793,53 @@ function syncMintToTarget(){$('targetNft').value=$('nft').value;$('targetSlug').
 syncMintToTarget();
 const _mintAll=mintAllEligibleCards;mintAllEligibleCards=async function(){syncTargetToMint();return _mintAll()};
 const _check2=checkEligibility;checkEligibility=async function(m){syncTargetToMint();return _check2(m)};
+
+
+// ===== OpenSea scoped PAT -> wallet JWT -> eligibility =====
+async function exchangePat(pat){
+  const res=await fetch('https://api.opensea.io/api/v2/auth/tokens/exchange',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({subjectToken:pat,subjectTokenType:'ACCESS_TOKEN'})});
+  const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
+  if(!res.ok)throw new Error('Exchange PAT '+res.status+': '+JSON.stringify(body).slice(0,400));
+  const jwt=body.accessToken||body.access_token||body.token||body.jwt;
+  if(!jwt)throw new Error('Exchange PAT tidak mengembalikan JWT: '+JSON.stringify(body).slice(0,300));
+  return jwt;
+}
+async function checkOpenSeaEligibility(card){
+  const slug=$('slug').value.trim();if(!slug)throw new Error('Slug belum diisi');
+  if(!card.apiKey)throw new Error('API Key card belum diisi');
+  if(!card.pat)throw new Error('Scoped PAT card belum diisi (perlu read:eligibility)');
+  const jwt=await exchangePat(card.pat);
+  const res=await fetch('https://api.opensea.io/api/v2/drops/'+encodeURIComponent(slug)+'/eligibility',{headers:{'accept':'application/json','x-api-key':card.apiKey,'authorization':'Bearer '+jwt}});
+  const text=await res.text();let body;try{body=JSON.parse(text)}catch(e){body={raw:text}}
+  if(!res.ok)throw new Error('Eligibility API '+res.status+': '+JSON.stringify(body).slice(0,500));
+  const stages=body.stages||body.eligibility||[];
+  const eligible=Array.isArray(stages)&&stages.some(s=>s.eligible===true||s.is_eligible===true||(s.mints_remaining!==null&&s.mints_remaining!==undefined&&Number(s.mints_remaining)>0));
+  if(!eligible)throw new Error('WL tidak eligible untuk wallet ini: '+JSON.stringify(stages).slice(0,400));
+  return body;
+}
+async function editAccountPat(i){const v=prompt('Scoped PAT (read:eligibility) untuk '+accountCards[i].label,accountCards[i].pat||'');if(v===null)return;accountCards[i].pat=v.trim();await persistAccountCards();renderAccountCards()}
+// simpan PAT dari form Add Account
+const _addAccountCard=addAccountCard;
+addAccountCard=async function(){await _addAccountCard();const pat=$('acctPat').value.trim();if(pat&&accountCards.length){accountCards[accountCards.length-1].pat=pat;await persistAccountCards();$('acctPat').value='';renderAccountCards()}};
+// tampilkan PAT + Edit PAT di card
+const _renderAccountCards=renderAccountCards;
+renderAccountCards=function(){
+  _renderAccountCards();
+  accountCards.forEach((a,i)=>{
+    const d=$('acctDetails'+i);if(!d)return;
+    const grid=d.querySelector('.acctGrid');if(grid&&!grid.querySelector('.patMeta')){const div=document.createElement('div');div.className='meta patMeta';div.innerHTML='<b>Scoped PAT</b><br>'+(a.pat?('••••'+a.pat.slice(-4)):'belum diisi');grid.appendChild(div)}
+    const actions=d.querySelector('.acctActions');if(actions&&!actions.querySelector('.editPatBtn')){const b=document.createElement('button');b.className='btn ghost editPatBtn';b.type='button';b.textContent='Edit PAT';b.onclick=()=>editAccountPat(i);actions.appendChild(b)}
+  });
+};
+renderAccountCards();
+// sebelum build mint OpenSea, cek eligibility WL dulu bila PAT ada
+const _tryBuildAnyPhase=tryBuildAnyPhase;
+tryBuildAnyPhase=async function(card){
+  if($('slug').value.trim()&&card.apiKey&&card.pat){
+    await checkOpenSeaEligibility(card);
+  }
+  return _tryBuildAnyPhase(card);
+};
 
 </script>
 </body>
