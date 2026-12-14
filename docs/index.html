@@ -69,6 +69,13 @@ button:hover{transform:translateY(-1px)}
 #simpleLoading:after{content:'';animation:loadingDots 1.2s steps(4) infinite}
 @keyframes loadingDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 
+
+/* Wider layout, no countdown pulse */
+#simpleCountdown b{animation:countGlow 2.4s linear infinite!important;transform:none!important}
+html,body{margin:0!important;padding:0!important;overflow-x:hidden}
+main,.wrap,.container{width:100vw!important;max-width:none!important;padding:6px!important;box-sizing:border-box}
+section,.card,.panel{margin-left:0!important;margin-right:0!important}
+
 </style>
 </head>
 <body><div class="wrap">
@@ -1248,6 +1255,19 @@ const _showView=typeof showView==='function'?showView:null;
 if(_showView){showView=function(v){localStorage.setItem('henLastView',v);return _showView(v)};
  const last=localStorage.getItem('henLastView');if(last)setTimeout(()=>_showView(last),50);}
 document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>localStorage.setItem('henLastView',el.dataset.view)));
+
+
+// Ringkasan wallet eligible
+const _armCount=simpleArm;
+simpleArm=async function(){
+  await _armCount();
+  const active=accountCards.filter(accountActive);
+  const txt=($('autoStatus').textContent||'')+' '+($('simpleStatus').textContent||'');
+  const eligible=/ELIGIBLE|sudah mint/i.test(txt)?active.length:0;
+  logMint('Wallet aktif: '+active.length+' | Eligible: '+eligible+' | Tidak eligible/skip: '+(active.length-eligible));
+  $('simplePhase').innerHTML+='<hr><b>Wallet aktif:</b> '+active.length+'<br><b>Eligible:</b> '+eligible+'<br><b>Skip:</b> '+(active.length-eligible);
+};
+document.getElementById('simpleArmBtn').onclick=async()=>{try{await simpleArm()}catch(e){logMint('ARM gagal: '+(e.message||e))}};
 
 </script>
 </body>
