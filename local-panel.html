@@ -1196,6 +1196,20 @@ simpleArm=async function(){
 };
 document.getElementById('simpleArmBtn').onclick=async()=>{try{await simpleArm()}catch(e){$('simpleStatus').innerHTML='<b class="bad">ARM gagal:</b> '+(e.message||e)}};
 
+
+// Mint aktif: retry + hasil tampil di Mode Simpel, tidak muter selamanya
+const _mintAllRetry=mintAllEligibleCards;
+mintAllEligibleCards=async function(skipConfirm){
+  for(let i=1;i<=3;i++){
+    await _mintAllRetry(skipConfirm);
+    const txt=$('autoStatus').textContent||'';
+    $('simpleStatus').innerHTML=$('autoStatus').innerHTML;
+    if(/MINT|mint terkirim|0x[0-9a-f]{10}/i.test(txt)&&!/SKIP/i.test(txt))return;
+    if(i<3){$('simpleStatus').innerHTML='<span class="spin"></span>Percobaan '+i+' belum berhasil. Retry '+(i+1)+'/3 dalam 20 detik...<br>'+$('autoStatus').innerHTML;
+      await new Promise(r=>setTimeout(r,20000));}
+  }
+};
+
 </script>
 </body>
 </html>
