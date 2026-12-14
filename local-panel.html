@@ -136,6 +136,8 @@ textarea{width:100%;background:#080808;border:1px solid var(--line);color:var(--
 <input id="acctApi" type="password" placeholder="API key OpenSea (X-API-KEY)" autocomplete="off">
 <label for="acctPat">Scoped PAT akun ini (read:eligibility)</label>
 <input id="acctPat" type="password" placeholder="Scoped PAT dari Settings → Developer" autocomplete="off">
+<label for="unlockPass">Password Unlock Account</label>
+<input id="unlockPass" type="password" placeholder="Masukkan password enkripsi di sini" autocomplete="current-password">
 <div class="actions">
 <button class="btn" type="button" onclick="addAccountCard()">Add Account</button>
 <button class="btn ghost" type="button" onclick="unlockAccountCards()">Unlock Account</button>
@@ -869,6 +871,11 @@ unlockAccountCards=async function(){
   }
   return _unlockPrompt();
 };
+
+
+// Kolom password unlock yang jelas di dekat tombol
+$('unlockPass').addEventListener('input',e=>{$('acctPass').value=e.target.value});
+$('acctPass').addEventListener('input',e=>{$('unlockPass').value=e.target.value});
 
 </script>
 </body>
