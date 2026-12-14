@@ -119,19 +119,33 @@ hen-mint mint --config config.json <span class="g">--execute --i-understand-real
 <footer><span>Hen Auto Mint · ditulis dari nol</span><a href="https://github.com/hendri12125/opensea-auto-mint-from-zero">github.com/hendri12125/opensea-auto-mint-from-zero</a></footer>
 </div>
 
+
+<section class="panel" style="margin-top:18px">
+<h2>Mint WL / Allowlist</h2>
+<p class="sub">Untuk stage WL/GTD/FCFS SeaDrop. Tetap connect wallet saja, tanpa private key dan tanpa API key. Kamu perlu mint params + Merkle proof resmi dari OpenSea/project untuk wallet yang eligible.</p>
+<label for="wlJson">Allowlist JSON resmi</label>
+<textarea id="wlJson" rows="7" placeholder='{"mintPriceWei":"0","maxTotalMintableByWallet":1,"startTime":0,"endTime":0,"dropStageIndex":0,"maxTokenSupplyForStage":0,"feeBps":0,"restrictFeeRecipients":true,"proof":["0x..."]}' style="width:100%;box-sizing:border-box;background:#0a0a0a;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:13px;font:inherit"></textarea>
+<div class="hint">Isi kontrak NFT, fee recipient, quantity, dan cap harga di panel Mint di atas. Proof harus untuk wallet yang sedang connect.</div>
+<div class="actions">
+<button class="btn" id="previewWlBtn" type="button">Preview + Simulasi WL</button>
+<button class="btn" id="mintWlBtn" type="button" disabled>Mint WL</button>
+</div>
+<div class="status" id="wlStatus" style="margin-top:14px">Belum ada preview WL.</div>
+</section>
+
 <script>
 const SEADROP='0x00005EA00Ac477B1030CE78506496e8C2dE24bf5';
 const SEL_GET_PUBLIC_DROP='0xbc6a629c';
 const SEL_MINT_PUBLIC='0x161ac21f';
 const SEL_FEE_RECIPIENTS='0x68632274';
 const CHAINS={
- 1:{name:'Ethereum',hex:'0x1',rpc:'https://ethereum-rpc.publicnode.com',explorer:'https://etherscan.io/tx/'},
- 8453:{name:'Base',hex:'0x2105',rpc:'https://mainnet.base.org',explorer:'https://basescan.org/tx/'},
- 137:{name:'Polygon',hex:'0x89',rpc:'https://polygon-bor-rpc.publicnode.com',explorer:'https://polygonscan.com/tx/'},
- 42161:{name:'Arbitrum One',hex:'0xa4b1',rpc:'https://arb1.arbitrum.io/rpc',explorer:'https://arbiscan.io/tx/'},
- 10:{name:'Optimism',hex:'0xa',rpc:'https://mainnet.optimism.io',explorer:'https://optimistic.etherscan.io/tx/'},
- 4663:{name:'Robinhood Chain',hex:'0x1237',rpc:'https://rpc.mainnet.chain.robinhood.com',explorer:'https://robinhoodchain.blockscout.com/tx/'},
- 56:{name:'BNB Chain',hex:'0x38',rpc:'https://bsc-dataseed.binance.org',explorer:'https://bscscan.com/tx/'}
+ 1:{name:'Ethereum',hex:'0x1',rpc:'https://ethereum-rpc.publicnode.com',explorer:'https://etherscan.io/tx/',symbol:'ETH'},
+ 8453:{name:'Base',hex:'0x2105',rpc:'https://mainnet.base.org',explorer:'https://basescan.org/tx/',symbol:'ETH'},
+ 137:{name:'Polygon',hex:'0x89',rpc:'https://polygon-bor-rpc.publicnode.com',explorer:'https://polygonscan.com/tx/',symbol:'POL'},
+ 42161:{name:'Arbitrum One',hex:'0xa4b1',rpc:'https://arb1.arbitrum.io/rpc',explorer:'https://arbiscan.io/tx/',symbol:'ETH'},
+ 10:{name:'Optimism',hex:'0xa',rpc:'https://mainnet.optimism.io',explorer:'https://optimistic.etherscan.io/tx/',symbol:'ETH'},
+ 4663:{name:'Robinhood Chain',hex:'0x1237',rpc:'https://rpc.mainnet.chain.robinhood.com',explorer:'https://robinhoodchain.blockscout.com/tx/',symbol:'ETH'},
+ 56:{name:'BNB Chain',hex:'0x38',rpc:'https://bsc-dataseed.binance.org',explorer:'https://bscscan.com/tx/',symbol:'BNB'}
 };
 const $=id=>document.getElementById(id);
 let account=null, preview=null;
@@ -268,6 +282,49 @@ if(window.ethereum){
   }).catch(()=>{});
   if(window.ethereum.on){window.ethereum.on('accountsChanged',a=>{account=a[0]||null;$('walletStatus').textContent=account?('Wallet terhubung: '+short(account)):'Wallet terputus.';updateMintButton()})}
 }
+
+// ===== WL / Allowlist via connect wallet =====
+function word(v){return BigInt(v).toString(16).padStart(64,'0')}
+function addrWord(a){return a.toLowerCase().replace(/^0x/,'').padStart(64,'0')}
+function boolWord(b){return word(b?1:0)}
+function encodeMintAllowList(nft,fee,qty,params,proof){
+  const selector='0x4300a4e6';
+  const head=addrWord(nft)+addrWord(fee)+addrWord(account)+word(qty)+word(192);
+  const tuple=word(params.mintPriceWei)+word(params.maxTotalMintableByWallet)+word(params.startTime)+word(params.endTime)+word(params.dropStageIndex)+word(params.maxTokenSupplyForStage)+word(params.feeBps)+boolWord(params.restrictFeeRecipients);
+  const tail=word(proof.length)+proof.map(x=>x.toLowerCase().replace(/^0x/,'').padStart(64,'0')).join('');
+  return selector+head+tuple+tail;
+}
+let wlPreview=null;
+async function previewWl(){
+  try{
+    if(!account)throw new Error('Connect wallet dulu');
+    const nft=$('nft').value.trim(),fee=$('fee').value.trim(),qty=Number($('qty').value),cap=parseEth($('cap').value);
+    if(!isAddress(nft)||!isAddress(fee))throw new Error('Kontrak NFT / fee recipient belum valid');
+    const params=JSON.parse($('wlJson').value);
+    if(!Array.isArray(params.proof)||!params.proof.every(x=>/^0x[0-9a-fA-F]{64}$/.test(x)))throw new Error('Proof harus array bytes32 0x...');
+    const total=BigInt(params.mintPriceWei)*BigInt(qty);
+    if(total>cap)throw new Error('Total WL '+formatEth(total)+' melewati cap '+formatEth(cap));
+    const now=Math.floor(Date.now()/1000);
+    if(Number(params.startTime)&&now<Number(params.startTime))throw new Error('Stage WL belum mulai');
+    if(Number(params.endTime)&&now>Number(params.endTime))throw new Error('Stage WL sudah selesai');
+    const data=encodeMintAllowList(nft,fee,qty,params,params.proof);
+    await rpcCall('eth_call',[{from:account,to:SEADROP,value:'0x'+total.toString(16),data},'latest']);
+    wlPreview={nft,fee,qty,total,data};
+    $('mintWlBtn').disabled=false;
+    $('wlStatus').innerHTML='<b class="ok">WL eligible + simulasi lolos.</b><br>Wallet: '+account+'<br>Total: '+formatEth(total)+' '+selectedChain().symbol+'<br>Stage index: '+params.dropStageIndex;
+  }catch(e){wlPreview=null;$('mintWlBtn').disabled=true;$('wlStatus').innerHTML='<b class="bad">Preview WL gagal:</b> '+(e.message||e)}
+}
+async function mintWl(){
+  try{
+    if(!wlPreview)throw new Error('Preview WL dulu');
+    if(!confirm('Mint WL '+wlPreview.qty+' NFT seharga total '+formatEth(wlPreview.total)+' '+selectedChain().symbol+'?'))return;
+    const txHash=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:account,to:SEADROP,value:'0x'+wlPreview.total.toString(16),data:wlPreview.data}]});
+    $('wlStatus').innerHTML='<b class="ok">Transaksi WL terkirim:</b><br><a href="'+selectedChain().explorer+txHash+'" target="_blank" rel="noopener">'+txHash+'</a>';
+  }catch(e){$('wlStatus').innerHTML='<b class="bad">Mint WL gagal:</b> '+(e.message||e)}
+}
+$('previewWlBtn').addEventListener('click',previewWl);
+$('mintWlBtn').addEventListener('click',mintWl);
+
 </script>
 </body>
 </html>
