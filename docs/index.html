@@ -842,6 +842,22 @@ tryBuildAnyPhase=async function(card){
 };
 
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+
+// ===== Card persistence IndexedDB + status jelas =====
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('hen-auto-mint',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSet(k,v){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function idbGet(k){const db=await idbOpen();return new Promise((res,rej)=>{const rq=db.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)})}
+async function storedAccountsRaw(){return localStorage.getItem('henMintAccountsUnified')||await idbGet('henMintAccountsUnified')}
+const _persistAccountCards=persistAccountCards;
+persistAccountCards=async function(){await _persistAccountCards();await idbSet('henMintAccountsUnified',localStorage.getItem('henMintAccountsUnified'))};
+const _unlockAccountCards=unlockAccountCards;
+unlockAccountCards=async function(){
+  const raw=await storedAccountsRaw();
+  if(raw&&!localStorage.getItem('henMintAccountsUnified'))localStorage.setItem('henMintAccountsUnified',raw);
+  return _unlockAccountCards();
+};
+(async()=>{try{const raw=await storedAccountsRaw();if(raw&&!accountCards.length)$('acctStatus').innerHTML='<b class="ok">Card tersimpan di browser ini.</b> Isi password enkripsi lalu klik Unlock Account.'}catch(e){}})();
+
 </script>
 </body>
 </html>
